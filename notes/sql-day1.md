@@ -7,10 +7,10 @@
 - `DISTINCT` —— 去重
   例：select distinct university from user_profile;
 - `AS` —— 给列改名
-  例：select device_id as a from user_profile;
+  例：select age as user_age from user_profile;
 - `LIMIT n` —— 只取前 n 条
-  例：select device_id from user_profile limit 3;
+  例：select device_id from user_profile limit 5 order by device_id;
 - `BETWEEN a AND b` —— 区间，含两端
-  例：select device_id from user_profile where id between 20 and 23
+  例：select device_id from user_profile where age between 20 and 23
 - `IS NULL` —— 判断空值（不能用 = NULL）
   例：select device_id from user_profile where university is null
