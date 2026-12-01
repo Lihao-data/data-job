@@ -14,7 +14,14 @@
 
 ## 笔记
 
-- [SQL 基础（Day 1）](notes/sql-day1.md)
+每篇包含语法要点、踩坑记录和当日复盘。
+
+- [Day 1 · SQL 基础](notes/sql-day1.md)
+- [Day 2 · JOIN、UNION、CASE WHEN](notes/sql-day2.md)
+- [Day 3 · 日期函数、留存率、文本函数](notes/sql-day3.md)
+- [Day 4 · 窗口函数、取整行、索引失效](notes/sql-day4.md)
+- [Day 5 · CTE、层级边界、连续段识别](notes/sql-day5.md)
+- [Day 6 · 窗口帧、索引友好写法、留存分析](notes/sql-day6.md)
 
 ## 项目
 
