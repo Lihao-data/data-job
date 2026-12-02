@@ -24,6 +24,17 @@
 - [Day 4 · 窗口函数、取整行、索引失效](notes/sql-day4.md)
 - [Day 5 · CTE、层级边界、连续段识别](notes/sql-day5.md)
 - [Day 6 · 窗口帧、索引友好写法、留存分析](notes/sql-day6.md)
+- [Day 7 · 转化漏斗、渠道归因、会话划分](notes/sql-day7.md)
+
+## SQL 脚本
+
+可执行脚本，换机器按顺序跑即可还原练习环境。
+
+| 文件 | 内容 |
+|---|---|
+| [sql/practice-init.sql](sql/practice-init.sql) | 建库 + 基础练习表（`activity` / `login` / `orders` / `user_event`） |
+| [sql/funnel-channel.sql](sql/funnel-channel.sql) | 分渠道漏斗：首触归因 + 阶梯判定 + 除零处理 |
+| [sql/session.sql](sql/session.sql) | 会话划分：30 分钟阈值 + 打标累积求和 |
 
 ## 项目
 
