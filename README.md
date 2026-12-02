@@ -35,6 +35,7 @@
 | [sql/practice-init.sql](sql/practice-init.sql) | 建库 + 基础练习表（`activity` / `login` / `orders` / `user_event`） |
 | [sql/funnel-channel.sql](sql/funnel-channel.sql) | 分渠道漏斗：首触归因 + 阶梯判定 + 除零处理 |
 | [sql/session.sql](sql/session.sql) | 会话划分：30 分钟阈值 + 打标累积求和 |
+| [sql/ttfo.sql](sql/ttfo.sql) | 首单时效：自然日口径 + 首单去重 + 边界表态 |
 
 ## 项目
 
