@@ -105,7 +105,7 @@ from dws_user_daily_event;
 
 
 -- ------------------------------------------------------------
--- ADS：应用层 —— 已拆到独立文件：sql/ads-funnel-channel-first.sql
+-- ADS：应用层 —— 已拆到独立文件：sql/ads-funnel-channel.sql
 -- 前置：需先做渠道归因（首触 / 末触），否则跨渠道用户的转化会被割裂
 --   首触归 douyin：user 1, 4, 7, 8 = 4 人
 --   末触归 douyin：user 1, 4, 7    = 3 人
