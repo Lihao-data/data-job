@@ -19,6 +19,10 @@ __pycache__/
 *.log
 *.csv
 *.xlsx
+*.zip
+
+# 原始数据目录：体积大，且可从数据源重新下载
+projects/*/data/
 
 # 系统文件
 .DS_Store

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数据库字段类型选择指南</title>
+<style>
+  @page { size: A4; margin: 16mm 17mm 15mm 17mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 10pt; line-height: 1.72; color: #1c1c1c;
+    margin: 0; padding: 0;
+  }
+  code, pre { font-family: Consolas, "Courier New", monospace; }
+
+  h1 {
+    font-size: 19pt; font-weight: 700; color: #12324f;
+    margin: 0 0 2pt; letter-spacing: .5pt;
+  }
+  .sub { font-size: 10pt; color: #5a6a78; margin-bottom: 3pt; }
+  .meta { font-size: 8.6pt; color: #8a98a5; border-bottom: 1.6pt solid #12324f;
+          padding-bottom: 5pt; margin-bottom: 12pt; }
+
+  h2 {
+    font-size: 12.5pt; font-weight: 700; color: #12324f;
+    margin: 15pt 0 5pt; padding-left: 7pt;
+    border-left: 3.2pt solid #2f6fb0;
+  }
+  h3 { font-size: 10.6pt; font-weight: 700; color: #234; margin: 10pt 0 3pt; }
+
+  p { margin: 0 0 6pt; text-align: justify; }
+  ul, ol { margin: 3pt 0 7pt; padding-left: 17pt; }
+  li { margin-bottom: 2.5pt; }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 6pt 0 9pt;
+    font-size: 9pt;
+  }
+  th {
+    background: #eef3f8; color: #12324f; font-weight: 700;
+    border: .6pt solid #c2d2e0; padding: 4pt 5pt; text-align: left;
+  }
+  td {
+    border: .6pt solid #d5dee6; padding: 3.6pt 5pt; vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #fafbfc; }
+
+  code {
+    background: #f1f3f5; padding: .5pt 3pt; border-radius: 2pt;
+    font-size: 8.8pt; color: #b02a37;
+  }
+  pre {
+    background: #f5f7f9; border: .6pt solid #dde3e8; border-left: 2.6pt solid #2f6fb0;
+    padding: 6pt 8pt; margin: 5pt 0 8pt; font-size: 8.4pt; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  pre code { background: none; padding: 0; color: #1c1c1c; font-size: 8.4pt; }
+
+  .warn {
+    border-left: 3pt solid #c1440e; background: #fdf5f0;
+    padding: 6pt 9pt; margin: 7pt 0; font-size: 9.4pt;
+  }
+  .warn b { color: #a53a0b; }
+  .key {
+    border-left: 3pt solid #1e6f4a; background: #f2f8f4;
+    padding: 6pt 9pt; margin: 7pt 0; font-size: 9.4pt;
+  }
+  .key b { color: #14563a; }
+
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700;
+         padding: .5pt 4pt; border-radius: 2pt; margin-right: 3pt; }
+  .ok  { background: #d9ecdf; color: #14563a; }
+  .bad { background: #f8dcd6; color: #96331a; }
+
+  .cols { display: flex; gap: 10pt; }
+  .cols > div { flex: 1; }
+
+  .foot { font-size: 8.2pt; color: #8a98a5; border-top: .6pt solid #d5dee6;
+          padding-top: 5pt; margin-top: 12pt; }
+  .nb { white-space: nowrap; }
+
+  /* 打印分页控制 */
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  tr, .warn, .key { break-inside: avoid; page-break-inside: avoid; }
+  table { break-inside: avoid; page-break-inside: avoid; }
+  pre { break-inside: avoid; page-break-inside: avoid; }
+  p { orphans: 2; widows: 2; }
+</style>
+</head>
+<body>
+
+<h1>数据库字段类型选择指南</h1>
+<div class="sub">从 pandas 的读取结果，推导 MySQL 的建表语句</div>
+<div class="meta">数据岗学习笔记 · 2026-12-06 · 案例数据集：UCI Online Retail II（541,910 行 × 8 列）</div>
+
+<h2>一、为什么这件事值得单独写</h2>
+
+<p>字段定错类型，会有三种失败方式，而且<strong>没有一种会当场报错</strong>：</p>
+
+<table>
+  <tr><th style="width:22%">失败方式</th><th style="width:38%">典型场景</th><th>后果</th></tr>
+  <tr><td>灌不进去</td><td>给有空值的列写了 <code>NOT NULL</code></td><td>整行被拒。MySQL 只发 warning 不中断，你可能灌完才发现少了几万行</td></tr>
+  <tr><td>灌进去但错了</td><td>金额用 <code>FLOAT</code></td><td>累加后差几分钱，对账永远不平，且找不到原因</td></tr>
+  <tr><td>不报错但语义错</td><td>客户编号定成 <code>FLOAT</code></td><td>17850 变 17850.0。JOIN、去重、导出全出怪事</td></tr>
+</table>
+
+<div class="warn">
+  <b>共同点：三种都不会报错。</b>报错会逼你检查，静默错误只会让你一路错下去，直到某天数据对不上，而你已不记得当初写了什么。
+</div>
+
+<p>所以类型不能靠“感觉应该是什么”，必须有一套可复现的判断流程：<strong>看数据的实际内容 → 推断业务语义 → 翻译成数据库类型</strong>。本文就是这套流程。</p>
+
+<h2>二、先分清两件正交的事：类型 与 约束</h2>
+
+<p>初学者最常犯的错，是把「这列是不是数字」和「这列能不能空」混成一件事。它们是两个独立的维度：</p>
+
+<div class="cols">
+  <div>
+    <h3>类型（Type）</h3>
+    <p>这一列<strong>存什么种类</strong>的东西。整数、小数、文字、日期。由数据内容决定。</p>
+    <pre><code>INT     整数
+VARCHAR 文字
+DECIMAL 精确小数
+DATETIME 日期时间</code></pre>
+  </div>
+  <div>
+    <h3>约束（Constraint）</h3>
+    <p>这一列<strong>允不允许为空</strong>。由缺失情况决定，与类型无关。</p>
+    <pre><code>NOT NULL  必须有值
+NULL      可以没有值</code></pre>
+  </div>
+</div>
+
+<p>正确的表述是：<strong>客户编号是「整数类型 + 允许为空」</strong>。</p>
+<p>错误的表述是：「因为它有空值，所以它是浮点类型」。这是把约束的成因，错当成类型的成因。</p>
+
+<div class="key">
+  <b>记一句话：</b>空值不改变这一列“是什么”，只改变这一列“能不能没有”。
+</div>
+
+<h2>三、pandas 的 dtype 是内存表示，不是业务语义</h2>
+
+<p><code>df.dtypes</code> 告诉你的是 pandas <strong>在内存里怎么存这列</strong>，而不是「这列在业务上是什么」。两者经常不一致，因为 pandas 有它自己的技术限制。</p>
+
+<table>
+  <tr><th style="width:16%">dtype</th><th style="width:44%">真实含义</th><th>你该怎么理解</th></tr>
+  <tr><td><code>object</code></td><td>装着 Python 对象的列，绝大多数情况是<strong>字符串</strong></td><td>“这列是文字”。<strong>跟有没有空值无关</strong></td></tr>
+  <tr><td><code>int64</code></td><td>64 位整数数组</td><td>“这列是整数”，<strong>不保证是正数</strong></td></tr>
+  <tr><td><code>float64</code></td><td>64 位浮点数组</td><td>两种可能：① 真是小数 ② <strong>本来是整数，因为有缺失被强行升格</strong></td></tr>
+  <tr><td><code>datetime64</code></td><td>时间戳数组</td><td>“这列是时间”</td></tr>
+  <tr><td><code>str</code></td><td>pandas 3.x 的新字符串类型</td><td>等同于 object 里的字符串，更省内存</td></tr>
+</table>
+
+<div class="warn">
+  <b>最容易踩的是 <code>float64</code> 的第二种情况。</b><code>int64</code> 数组没有“空”这个值可用（整数就是整数，没有一个值能代表“我不知道”），所以一列整数里只要出现一个缺失，pandas 只能把整列换成 <code>float64</code>，因为浮点里有个 <code>NaN</code> 专门表示空。
+  <br>结果就是 <code>17850</code> 变成了 <code>17850.0</code>。<strong>这个小数点不是数据里的，是 pandas 为装下空值付出的代价。</strong>
+</div>
+
+<p>验证方法：<code>df["Customer ID"].isna().sum()</code>。如果大于 0，而这一列本该是整数，那它就是第二种情况。</p>
+
+<h2>四、映射总表</h2>
+
+<table>
+  <tr><th style="width:15%">pandas dtype</th><th style="width:30%">判断依据（看数据，不看 dtype）</th><th style="width:22%">MySQL 类型</th><th>注意</th></tr>
+  <tr>
+    <td><code>object</code></td>
+    <td>含字母或符号：<code>C536379</code>、<code>85123A</code>、<code>BANK CHARGES</code></td>
+    <td><code>VARCHAR(n)</code></td>
+    <td>n 按实际最长值定，见第七节</td>
+  </tr>
+  <tr>
+    <td><code>object</code></td>
+    <td>纯文字：商品名、国名</td>
+    <td><code>VARCHAR(n)</code></td>
+    <td>同上</td>
+  </tr>
+  <tr>
+    <td><code>int64</code></td>
+    <td>整数，实测最小值 &lt; 0</td>
+    <td><code>INT</code></td>
+    <td><span class="tag bad">禁区</span><strong>绝不能 <code>UNSIGNED</code></strong>，否则负数行整行被拒</td>
+  </tr>
+  <tr>
+    <td><code>float64</code></td>
+    <td>本质是整数编号，只因有缺失被升格</td>
+    <td><code>BIGINT NULL</code></td>
+    <td><span class="tag bad">禁区</span>不要照抄成 <code>FLOAT</code></td>
+  </tr>
+  <tr>
+    <td><code>float64</code></td>
+    <td>真正的金额小数</td>
+    <td><code>DECIMAL(m,d)</code></td>
+    <td><span class="tag bad">禁区</span><strong>不能用 <code>FLOAT</code> / <code>DOUBLE</code></strong></td>
+  </tr>
+  <tr>
+    <td><code>datetime64</code></td>
+    <td>日期 + 时间</td>
+    <td><code>DATETIME</code></td>
+    <td>只要日期不要时间用 <code>DATE</code></td>
+  </tr>
+  <tr>
+    <td><code>str</code></td>
+    <td>短文本：国名、状态</td>
+    <td><code>VARCHAR(n)</code></td>
+    <td>同上</td>
+  </tr>
+</table>
+
+<h2>五、决策流程：连续问五个问题</h2>
+
+<p>拿到一列，按顺序问下去，第一个“是”就是答案：</p>
+
+<ol>
+  <li><strong>这列里有非数字字符吗？</strong>（字母、空格、连字符、<code>?</code>）<br>
+      是 → <code>VARCHAR</code>。哪怕 99% 都是数字，只要有一行带字母，它就是字符串。</li>
+  <li><strong>这列是日期或时间吗？</strong><br>
+      是 → <code>DATETIME</code>（需要时分秒）或 <code>DATE</code>（只要日期）。</li>
+  <li><strong>这列是金额、单价、税费吗？</strong><br>
+      是 → <code>DECIMAL(m,d)</code>。小数位 d 按实测最大值定，不是想当然写 2。</li>
+  <li><strong>这列是编号、ID、计数吗？</strong><br>
+      是 → <code>INT</code>（数量、次数）或 <code>BIGINT</code>（ID、可能超 21 亿的累计值）。<br>
+      <strong>然后检查有没有负数</strong>，有就不能 <code>UNSIGNED</code>。</li>
+  <li><strong>这列有缺失吗？</strong><br>
+      有 → 不加 <code>NOT NULL</code>。没有 → 可以加，但只有在你<strong>确定</strong>业务上永远不会有空时才加。</li>
+</ol>
+
+<div class="key">
+  <b>顺序很重要。</b>第 1 步必须最先做。因为“看起来像数字”的列最多，而只要混进一个字母，它就是字符串；先按数字定了类型，后面灌数据时才会成批失败。
+</div>
+
+<h2>六、四个真实陷阱</h2>
+
+<h3>6.1 <code>object</code> 不等于“有空值”</h3>
+
+<p>《Online Retail II》的 <code>Description</code> 是 <code>object</code>，有 1,454 行空值。但它是 object 的真正原因，是它<strong>装的是商品名这种文字</strong>，跟那 1,454 行空值毫无关系。</p>
+<p>如果你把因果关系记成“有空值 → object”，那么当你遇到一个<strong>没有空值</strong>的文本列（比如 <code>Country</code>）时，就会判断不出来它该是什么类型。</p>
+
+<h3>6.2 带缺失的整数列被升格成浮点</h3>
+
+<pre><code>Customer ID    float64      ← 客户编号，不该有小数
+实测缺失行数：135,080（占 24.93%）
+实测取值范围：12346 ~ 18287</code></pre>
+
+<p>它不是小数，是整数编号。正确写法：</p>
+
+<pre><code class="bad">customer_id  FLOAT        ← 错。语义错，JOIN 时可能因精度不一致匹配不上</code></pre>
+<pre><code>customer_id  BIGINT NULL  ← 对。整数语义 + 允许缺失</code></pre>
+
+<h3>6.3 金额用 <code>DECIMAL</code>，不用 <code>FLOAT</code> / <code>DOUBLE</code></h3>
+
+<p>这是财务数据的铁律，不是风格偏好。原因在二进制：</p>
+
+<pre><code>十进制 0.1 无法用二进制精确表示，只能存成一个极接近的近似值
+
+在 Python 里试一下：
+>>> 0.1 + 0.2
+0.30000000000000004      ← 不是 0.3</code></pre>
+
+<p>单笔金额看不出问题。但你要 <code>SUM()</code> 五十万行，每一次加法都引入微小误差，累积到分位、角位。最后对账差 0.03 元，你翻遍 SQL 也找不出哪一行错了——因为没有哪一行错，是<strong>存储方式</strong>错了。</p>
+
+<p><code>DECIMAL</code> 是定点数，用十进制方式精确存储，<code>SUM()</code> 结果精确到分。</p>
+
+<h3>6.4 小数位数不能拍脑袋写 2</h3>
+
+<p>这份数据的价格小数位分布是这样的：</p>
+
+<table>
+  <tr><th>小数位数</th><th>行数</th><th>说明</th></tr>
+  <tr><td>1 位</td><td>31,274</td><td>如 <code>4.5</code></td></tr>
+  <tr><td>2 位</td><td>510,632</td><td>如 <code>2.10</code>，主流</td></tr>
+  <tr><td><strong>3 位</strong></td><td><strong>4</strong></td><td><code>0.001</code>，仅 4 行</td></tr>
+</table>
+
+<p>只有 4 行是 3 位小数。如果你按惯例写 <code>DECIMAL(10,2)</code>，这 4 行的 <code>0.001</code> 会被<strong>四舍五入成 0.00</strong>——金额归零，且 MySQL 不会报错，最多给个 warning。</p>
+
+<p>4 行、总额 0.004 元，经济上毫无影响。但<strong>对账时会差 4 行</strong>，你会以为是灌数据漏了，查半天。</p>
+
+<p>正确做法：<code>DECIMAL(12,4)</code>。多留两位的成本是每行 2 字节，代价可以忽略；少留两位的代价是一次无法解释的对账差异。</p>
+
+<div class="key">
+  <b>原则：</b>整数位按最大值定，小数位按实测最大精度定，<strong>并向上留一位余量</strong>。宁可宽，不可窄——类型定窄了会静默丢数据，定宽了只是浪费一点空间。
+</div>
+
+<h2>七、<code>VARCHAR</code> 的长度从哪来</h2>
+
+<p>不是猜，是量出来的：</p>
+
+<pre><code>df["Invoice"].astype(str).str.len().max()</code></pre>
+
+<p>《Online Retail II》实测结果：</p>
+
+<table>
+  <tr><th style="width:18%">列</th><th style="width:12%">实测最长</th><th style="width:32%">最长值样例</th><th>建表该写</th></tr>
+  <tr><td>Invoice</td><td>7</td><td><code>C536379</code></td><td><code>VARCHAR(16)</code></td></tr>
+  <tr><td>StockCode</td><td>12</td><td><code>BANK CHARGES</code></td><td><code>VARCHAR(32)</code></td></tr>
+  <tr><td>Description</td><td>35</td><td><code>KNITTED UNION FLAG HOT WATER BOTTLE</code></td><td><code>VARCHAR(128)</code></td></tr>
+  <tr><td>Country</td><td>20</td><td><code>United Arab Emirates</code></td><td><code>VARCHAR(64)</code></td></tr>
+</table>
+
+<p>实测 7 位，为什么写 16 而不是 7？因为下一批数据可能出现 <code>C536379A</code>。长度定死了，新数据灌进来就会静默截断——<strong>截断不报错，只 warning</strong>，你会得到一堆被砍掉尾巴的单号，而且认不出来。</p>
+
+<div class="warn">
+  <b>不要用 <code>TEXT</code> 图省事。</b><code>VARCHAR</code> 可以进索引、可以比较、长度信息在前缀里；<code>TEXT</code> 不行。只有确实可能超过 65535 字节的字段（长描述、JSON、日志）才用 <code>TEXT</code>。
+</div>
+
+<h2>八、实例：这份数据集的 8 列</h2>
+
+<table>
+  <tr><th style="width:14%">源列名</th><th style="width:14%">列名</th><th style="width:19%">MySQL 类型</th><th style="width:9%">可空</th><th>依据</th></tr>
+  <tr><td>Invoice</td><td>invoice</td><td><code>VARCHAR(16)</code></td><td>否</td><td>实测 9,288 行以 <code>C</code> 开头，最长 7 位，非纯数字</td></tr>
+  <tr><td>StockCode</td><td>stock_code</td><td><code>VARCHAR(32)</code></td><td>否</td><td>54,874 行含字母或空格，最长 12 位（<code>BANK CHARGES</code>）</td></tr>
+  <tr><td>Description</td><td>description</td><td><code>VARCHAR(128)</code></td><td>是</td><td>纯文本，最长 35 字符，1,454 行为空</td></tr>
+  <tr><td>Quantity</td><td>quantity</td><td><code>INT</code></td><td>否</td><td>整数，实测范围 −80,995 ~ 80,995，<strong>含负数</strong></td></tr>
+  <tr><td>InvoiceDate</td><td>invoice_time</td><td><code>DATETIME</code></td><td>否</td><td>带时分秒，范围 2010-12-01 08:26 ~ 2011-12-09 12:50</td></tr>
+  <tr><td>Price</td><td>price</td><td><code>DECIMAL(12,4)</code></td><td>否</td><td>金额，范围 −11,062.06 ~ 38,970.00，<strong>实测有 3 位小数</strong></td></tr>
+  <tr><td>Customer ID</td><td>customer_id</td><td><code>BIGINT</code></td><td>是</td><td>整数编号 12346 ~ 18287，<strong>135,080 行为空</strong></td></tr>
+  <tr><td>Country</td><td>country</td><td><code>VARCHAR(64)</code></td><td>否</td><td>短文本，最长 20 字符</td></tr>
+</table>
+
+<div class="warn">
+  <b>两个标红的地方，是这张表里唯二会真正出事的：</b><br>
+  · <code>quantity</code> 若写成 <code>INT UNSIGNED</code> → 10,624 行负数量整行被拒，且不中断<br>
+  · <code>customer_id</code> 若写成 <code>NOT NULL</code> → 135,080 行被拒，占全表 25%
+</div>
+
+<h2>九、建表前自检清单</h2>
+
+<p>每次建表前，逐条过一遍。答不上来的那条，就是你下一步要去查的东西：</p>
+
+<ol>
+  <li>每一列的<strong>实测取值范围</strong>是多少？（最小值、最大值，有没有负数）</li>
+  <li>每一列的<strong>实测最长值</strong>是多少？（VARCHAR 用）</li>
+  <li>每一列的<strong>缺失行数</strong>是多少？缺失比例多少？</li>
+  <li>有没有“看起来是数字、其实是字符串”的列？（查非数字字符）</li>
+  <li>金额列的小数位，实测最大是几位？</li>
+  <li>这张表要不要主键？如果要，主键组合的去重计数，等于总行数吗？</li>
+</ol>
+
+<div class="foot">
+  配套项目：<code>data-job/projects/project2-orders</code>　｜　数据源：UCI Machine Learning Repository #502, Online Retail II　｜　本文所有数字均来自对该数据集的实测统计，可复现。
+</div>
+
+</body>
+</html>
