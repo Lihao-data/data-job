@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>面试手写代码速查 · 数据库研发实习</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 14mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 10.3pt; line-height: 1.68; color: #1c1c1e;
+    margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* ---------- 封面 ---------- */
+  .cover { height: 258mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .kicker { font-size: 10pt; color: #1e8e3e; letter-spacing: 3px; margin-bottom: 10px; }
+  .cover h1 { font-size: 27pt; line-height: 1.28; margin: 0 0 16px 0; font-weight: 700; letter-spacing: -0.5px; }
+  .cover .sub { font-size: 11.5pt; color: #555; margin-bottom: 30px; }
+  .cover .meta { border-top: 2px solid #1c1c1e; padding-top: 12px; font-size: 9.8pt; color: #444; }
+  .cover .meta div { margin: 5px 0; }
+  .cover .stamp { margin-top: 34px; background: #e8f5ec; border-left: 3px solid #1e8e3e; padding: 11px 14px; font-size: 9.8pt; }
+
+  /* ---------- 标题 ---------- */
+  h2 {
+    font-size: 15pt; margin: 0 0 14px 0; padding: 0 0 8px 11px;
+    border-left: 4px solid #1e8e3e; border-bottom: 1px solid #e3e6ea;
+    page-break-before: always; page-break-after: avoid;
+  }
+  h2.first { page-break-before: auto; }
+  h3 { font-size: 11.6pt; margin: 20px 0 8px 0; color: #0d3d20; page-break-after: avoid; }
+  h4 { font-size: 10.4pt; margin: 14px 0 6px 0; color: #333; page-break-after: avoid; }
+
+  p { margin: 7px 0; }
+  ul, ol { margin: 6px 0 8px 0; padding-left: 21px; }
+  li { margin: 3px 0; }
+
+  /* ---------- 代码 ---------- */
+  pre {
+    background: #f7f8fa; border: 1px solid #e3e6ea; border-left: 3px solid #9aa4b2;
+    border-radius: 2px; padding: 9px 11px; margin: 9px 0 11px 0;
+    font-family: Consolas, "Courier New", monospace; font-size: 8.15pt; line-height: 1.48;
+    white-space: pre-wrap; word-break: break-word; page-break-inside: auto; color: #24292f;
+  }
+  pre.long { page-break-inside: auto; }
+  pre.keep { page-break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 0.94em; background: #eef0f3; padding: 1px 4px; border-radius: 2px; }
+  pre code { background: none; padding: 0; font-size: 1em; }
+
+  /* ---------- 表格 ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 9px 0 12px 0; font-size: 9.1pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #d9dde3; padding: 4.5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f2f4f7; font-weight: 600; }
+  td code { font-size: 8.3pt; }
+
+  /* ---------- 块 ---------- */
+  .box { padding: 8px 12px; margin: 10px 0; font-size: 9.7pt; page-break-inside: avoid; }
+  .warn { background: #fdecea; border-left: 3px solid #d93025; }
+  .tip  { background: #fff8e6; border-left: 3px solid #e0a800; }
+  .ok   { background: #e8f5ec; border-left: 3px solid #1e8e3e; }
+  .quote { background: #f6f8fa; border-left: 3px solid #6b7785; padding: 8px 12px; margin: 9px 0; font-size: 9.8pt; color: #2b2b2b; }
+  .tag { display: inline-block; font-size: 8pt; padding: 1px 6px; border-radius: 2px; background: #1e8e3e; color: #fff; margin-right: 5px; vertical-align: 1px; }
+  .tag.gray { background: #6b7785; }
+  .tag.red { background: #d93025; }
+  .small { font-size: 8.8pt; color: #666; }
+  .flow { font-family: Consolas, monospace; font-size: 8.6pt; background: #f7f8fa; border: 1px solid #e3e6ea; padding: 10px 12px; margin: 10px 0; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- ================= 封面 ================= -->
+<div class="cover">
+  <div class="kicker">INTERVIEW CHEATSHEET</div>
+  <h1>手写代码速查<br>数据库研发实习</h1>
+  <div class="sub">数据结构实现 · C++ 语言基础 · SQL 手撕 · 项目自述</div>
+  <div class="meta">
+    <div><b>面试</b>　海量数据（Vastbase）· 数据库研发实习生</div>
+    <div><b>时间</b>　2026-12-09 上午 · 线上技术面</div>
+    <div><b>形式</b>　共享屏幕本地写代码，语言 C++</div>
+    <div><b>说明</b>　本文所有代码均在 MSVC 14.52 实际编译运行通过</div>
+  </div>
+  <div class="stamp">
+    <b>核心判断：</b>这场面试赢不了「C++ 精通」，但可以赢在四件事——
+    手写代码不慌、数据库原理答得具体、不装、以及知道自己边界在哪。
+  </div>
+</div>
+
+<!-- ================= 0 速览 ================= -->
+<h2 class="first">零、五分钟速览</h2>
+
+<h3>手撕环节的固定节奏（比写对更重要）</h3>
+<div class="flow">
+1. 复述题目与边界　→　「我理解是……，输入可能为空吗？需要处理重复吗？」<br>
+2. 说思路与复杂度　　→　「我用双向链表加哈希表，get 和 put 都是 O(1)」<br>
+3. 问一句再动手　　　→　「我这样设计可以吗？」拿到同意再写<br>
+4. 边写边说　　　　　→　沉默超过 30 秒是最大的减分项<br>
+5. 写完自己报边界　　→　「空链表、容量 1、重复 put 这三种我测一下」
+</div>
+<p class="small">卡住时只有一句话：「语法我记不牢，思路是清楚的。」说完继续说思路，不要沉默。</p>
+
+<h3>按「明天被考到的概率」排序</h3>
+<table>
+  <tr><th style="width:9%">级别</th><th style="width:30%">内容</th><th style="width:15%">本文位置</th><th>理由</th></tr>
+  <tr><td><b>P0</b></td><td>LRU Cache</td><td>2.2</td><td>buffer pool 的页面置换就是 LRU 变体，一题看穿缓存理解</td></tr>
+  <tr><td><b>P0</b></td><td>单链表增删反转</td><td>2.1</td><td>最基础，写不出等于没有 C++ 手感</td></tr>
+  <tr><td><b>P0</b></td><td>项目 3 分钟自述</td><td>第四章</td><td>唯一能主动控场的环节</td></tr>
+  <tr><td><b>P1</b></td><td>栈 / 环形队列</td><td>2.3 / 2.4</td><td>实现简单，常做「写个小部件」的题</td></tr>
+  <tr><td><b>P1</b></td><td>哈希表（链地址法）</td><td>2.5</td><td>和 LRU 配套考，考「冲突怎么处理」</td></tr>
+  <tr><td><b>P1</b></td><td>SQL 分组 TopN / 留存</td><td>第三章</td><td>岗位标签有 SQL/PLSQL，且你天天写</td></tr>
+  <tr><td><b>P2</b></td><td>二叉树遍历</td><td>2.6</td><td>概率中等，但临场能写</td></tr>
+  <tr><td><b>P2</b></td><td>String 三法则 / memcpy</td><td>2.7 / 2.8</td><td>考「语言基础」时的高频题</td></tr>
+</table>
+
+<h3>三条铁律</h3>
+<div class="box warn">
+  <b>一、不写中文注释。</b>今晚已经验证过：UTF-8 无 BOM 的中文注释会让 MSVC 按代码页 936 解读，报出一堆「本地函数定义是非法的」假错。手撕时写英文注释，或者干脆不写。<br><br>
+  <b>二、每写完一个函数就编译一次。</b>不要五个函数全写完再编译，那样报错会互相掩盖。<br><br>
+  <b>三、报错只看第一条。</b>后面的错多半是第一条引起的。双击跳行，改完立刻重新编译。
+</div>
+
+<!-- ================= 1 C++ 基础 ================= -->
+<h2>一、C++ 语言基础（八问）</h2>
+<p>这八问覆盖「语言基础」这类题目的九成。答案要短，一句话点中差别，不要背定义。</p>
+
+<h3>1. 引用和指针的区别</h3>
+<table>
+  <tr><th style="width:22%"></th><th>引用 <code>int&amp; r</code></th><th>指针 <code>int* p</code></th></tr>
+  <tr><td>能否为空</td><td>不能，必须绑定对象</td><td>可以，<code>nullptr</code> 合法</td></tr>
+  <tr><td>能否改绑</td><td>不能，一旦绑定终身指向它</td><td>能，随时改指向</td></tr>
+  <tr><td>是否占内存</td><td>语义上不是对象，<code>sizeof</code> 得所指对象大小</td><td>占一个地址的大小</td></tr>
+  <tr><td>用法</td><td>像普通变量，<code>r = 5</code></td><td>要解引用，<code>*p = 5</code></td></tr>
+</table>
+<div class="box ok">
+<b>一句话答法：</b>引用是「别名」，必须初始化且不能改绑，所以更安全；指针是「存地址的变量」，可以为空、可以改指向，所以更灵活。底层实现都是地址，差别在编译期的语义约束。
+</div>
+<div class="box tip">
+<b>能立刻接上项目的一句：</b>「我在链表里传的是 <code>ListNode*&amp;</code>，因为头插和删头要改 head 本身。传 <code>ListNode*</code> 只是传了地址的副本，函数里改 head，外面看不到。」
+</div>
+
+<h3>2. const 在 <code>*</code> 左边还是右边</h3>
+<pre><code>const int* p;        // 等价 int const* p —— 指向常量的指针：*p 不能改，p 可以改
+int* const p = &amp;x;   // 常量指针：*p 可以改，p 不能改
+const int* const p = &amp;x;  // 都不能改</code></pre>
+<p><b>口诀：<code>const</code> 在 <code>*</code> 左边，锁的是「被指的东西」；在右边，锁的是「指针自己」。</b>读法是从右往左念：<code>int* const p</code> → p 是一个 const 指针，指向 int。</p>
+
+<h3>3. 为什么基类析构函数要写成 virtual</h3>
+<pre><code>class Base { public: ~Base() {} };            // 非虚
+class Derived : public Base { int* buf; public: ~Derived() { delete[] buf; } };
+
+Base* p = new Derived();
+delete p;   // 只调了 ~Base()，Derived 的 buf 永远泄漏</code></pre>
+<p>通过基类指针删除派生类对象时，如果析构不是虚函数，只调用基类析构，派生类的资源不会被释放。<b>所以只要一个类会被继承并且通过基类指针删除，析构就必须是 <code>virtual</code>。</b></p>
+
+<h3>4. vector 扩容时发生了什么</h3>
+<ol>
+  <li>容量不够时，申请一块更大的内存（MSVC 约 1.5 倍，GCC 约 2 倍）</li>
+  <li>把旧元素<b>拷贝或移动</b>到新内存</li>
+  <li>释放旧内存</li>
+</ol>
+<div class="box warn">
+<b>结论：扩容后所有迭代器、指针、引用全部失效。</b>这就是「不能在遍历 vector 的过程中 push_back」的原因。<br>
+避免办法：<code>v.reserve(n)</code> 一次要够，或者用下标而不是迭代器。
+</div>
+
+<h3>5. new/delete 与 malloc/free</h3>
+<table>
+  <tr><th style="width:26%"></th><th>new / delete</th><th>malloc / free</th></tr>
+  <tr><td>是否调用构造/析构</td><td><b>调用</b></td><td>不调用，只管内存</td></tr>
+  <tr><td>返回类型</td><td>具体类型指针</td><td><code>void*</code>，要强转</td></tr>
+  <tr><td>失败时</td><td>抛 <code>bad_alloc</code></td><td>返回 <code>NULL</code></td></tr>
+  <tr><td>大小</td><td>编译器算</td><td>手动传字节数</td></tr>
+</table>
+<p><b>必须配对着用：</b><code>new[]</code> 配 <code>delete[]</code>。用 <code>delete</code> 释放 <code>new[]</code> 的内存是未定义行为，可能只调第一个元素的析构。</p>
+
+<h3>6. 深拷贝与浅拷贝，三法则</h3>
+<p>类里有一个指针成员时，默认的拷贝构造和拷贝赋值做的是<b>浅拷贝</b>——只复制指针的值，两个对象指向同一块内存。结果：一个析构后，另一个成了悬空指针，再次析构就是 <code>double free</code>。</p>
+<div class="box ok">
+<b>三法则：</b>如果需要自定义<b>析构函数、拷贝构造函数、拷贝赋值运算符</b>中的任意一个，通常三个都需要写。代码见 2.7 节。
+</div>
+
+<h3>7. 值传递、指针传递、引用传递</h3>
+<table>
+  <tr><th>方式</th><th>写法</th><th>能否改到外面</th><th>代价</th></tr>
+  <tr><td>值传递</td><td><code>void f(int x)</code></td><td>不能，改的是副本</td><td>大对象要拷贝一份</td></tr>
+  <tr><td>指针</td><td><code>void f(int* p)</code></td><td>能改 <code>*p</code></td><td>要判空</td></tr>
+  <tr><td>引用</td><td><code>void f(int&amp; x)</code></td><td>能</td><td>无拷贝、不用判空</td></tr>
+</table>
+<p><b>大对象一律传 <code>const&amp;</code>：</b>既避免拷贝，又保证函数里改不了。这是 C++ 里最常用的一种签名。</p>
+
+<h3>8. 一个今晚实测踩到的坑</h3>
+<pre><code>// 想打印「删除后的 size」，结果打出了删除前的数
+cout &lt;&lt; h.remove(8) &lt;&lt; " size=" &lt;&lt; h.size() &lt;&lt; endl;   // size 打出 20，期望 19
+
+// 正确写法：拆成两句
+bool removed = h.remove(8);
+cout &lt;&lt; removed &lt;&lt; " size=" &lt;&lt; h.size() &lt;&lt; endl;       // 19</code></pre>
+<p>原因是 <code>&lt;&lt;</code> 链上各操作数的<b>求值顺序</b>在 C++17 之前未指定，MSVC 从右往左算，<code>h.size()</code> 先于 <code>h.remove(8)</code> 执行。</p>
+<div class="box tip">
+<b>可以当加分点说：</b>「不要在同一个表达式里既改状态又读状态，求值顺序依赖实现。」
+</div>
+
+<!-- ================= 2 数据结构 ================= -->
+<h2>二、数据结构（八个，全部可编译）</h2>
+<p>以下代码均来自 <code>interview/code/all.cpp</code> 与 <code>cpp-practice/lru-cache</code>，在 MSVC 14.52 + C++14 下实际跑通。<b>手撕时把 <code>main</code> 里的测试也写上</b>，面试官看得到你会自测。</p>
+
+<h3>2.1 单链表</h3>
+<p><b>节点：</b><code>val</code> 存数据，<code>next</code> 存下一个节点的地址。最后一个节点的 <code>next</code> 是 <code>nullptr</code>，<code>head == nullptr</code> 表示空表。</p>
+<pre><code>struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+void print(ListNode* head) {
+    for (ListNode* p = head; p != nullptr; p = p-&gt;next)
+        cout &lt;&lt; p-&gt;val &lt;&lt; " ";
+    cout &lt;&lt; endl;
+}
+
+// 头插：三步。注意参数是「指针的引用」，因为要改 head 本身
+void pushFront(ListNode*&amp; head, int v) {
+    ListNode* node = new ListNode(v);
+    node-&gt;next = head;      // 先让新节点接上旧头
+    head = node;            // 再让 head 指向新节点（这两步顺序不能反）
+}
+
+void pushBack(ListNode*&amp; head, int v) {
+    ListNode* node = new ListNode(v);
+    if (head == nullptr) { head = node; return; }   // 空表尾插 = 头插
+    ListNode* p = head;
+    while (p-&gt;next != nullptr) p = p-&gt;next;         // 走到最后一个
+    p-&gt;next = node;
+}
+
+void removeValue(ListNode*&amp; head, int v) {
+    // 第一段：删头。删头必须改 head 本身，所以参数是引用
+    while (head != nullptr &amp;&amp; head-&gt;val == v) {
+        ListNode* tmp = head;
+        head = head-&gt;next;
+        delete tmp;
+    }
+    // 第二段：删中间
+    ListNode* p = head;
+    while (p != nullptr &amp;&amp; p-&gt;next != nullptr) {
+        if (p-&gt;next-&gt;val == v) {
+            ListNode* tmp = p-&gt;next;
+            p-&gt;next = tmp-&gt;next;
+            delete tmp;
+            // 注意：这里 p 不动。因为新的 p-&gt;next 可能还是 v
+        } else {
+            p = p-&gt;next;
+        }
+    }
+}
+
+ListNode* reverse(ListNode* head) {
+    ListNode* prev = nullptr;
+    ListNode* cur = head;
+    while (cur != nullptr) {
+        ListNode* next = cur-&gt;next;   // 必须先存后路，改完 next 就找不到了
+        cur-&gt;next = prev;
+        prev = cur;
+        cur = next;
+    }
+    return prev;                      // 新的头
+}</code></pre>
+
+<h4>四个必须自测的边界</h4>
+<table>
+  <tr><th style="width:32%">用例</th><th>期望</th><th>测的是什么</th></tr>
+  <tr><td>空表直接 <code>pushBack(1)</code></td><td><code>1</code></td><td>空表尾插要变成头插</td></tr>
+  <tr><td><code>1→2→3</code> 删 <code>2</code></td><td><code>1→3</code></td><td>中间删除</td></tr>
+  <tr><td><code>1→2→3</code> 反转</td><td><code>3→2→1</code></td><td>三指针顺序</td></tr>
+  <tr><td><code>1→1→1</code> 删 <code>1</code></td><td>空，且不崩溃</td><td>删头循环 + head 变空</td></tr>
+</table>
+<div class="box warn">
+<b>面试官一定会看的两处：</b><br>
+1. 被删的节点有没有 <code>delete</code>——没有就是内存泄漏<br>
+2. 删除时传的是 <code>ListNode*&amp;</code> 还是 <code>ListNode*</code>——后者删不掉头节点
+</div>
+
+<h3>2.2 LRU Cache（P0，最重要）</h3>
+<p><b>问题：</b>容量固定，满了淘汰「最久没被使用」的那个，<code>get</code> 和 <code>put</code> 都要 O(1)。</p>
+
+<h4>为什么必须两个结构配合</h4>
+<table>
+  <tr><th style="width:34%">结构</th><th>单独用为什么不行</th></tr>
+  <tr><td><code>unordered_map</code></td><td>能 O(1) 找到节点，但<b>记不住谁先谁后</b>，无法知道淘汰谁</td></tr>
+  <tr><td>双向链表</td><td>能 O(1) 挪动节点，但<b>要找一个 key 得从头走</b>，O(n)</td></tr>
+</table>
+<p>合起来：map 负责「在哪」，链表负责「谁先谁后」。</p>
+
+<h4>链表布局（两个哨兵）</h4>
+<div class="flow">head &lt;-&gt; [最近使用] &lt;-&gt; ... &lt;-&gt; [最久未用] &lt;-&gt; tail<br>
+<span class="small">head 和 tail 都是哨兵，不存数据。有了它们，任何真实节点一定有前驱和后继，摘除只要两行、不用判空。</span></div>
+
+<pre class="long"><code>struct Node {
+    int key, val;          // 必须存 key！删尾时要知道从 map 里 erase 哪个
+    Node* prev;
+    Node* next;
+    Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}
+};
+
+class LRUCache {
+private:
+    int cap, sz;
+    Node* head;                     // 哨兵：head-&gt;next 是最近用过的
+    Node* tail;                     // 哨兵：tail-&gt;prev 是最久没用的
+    unordered_map&lt;int, Node*&gt; mp;
+
+    // 把 p 从链上摘下来。两行，不需要判断是不是首尾（因为有哨兵）
+    void detach(Node* p) {
+        p-&gt;prev-&gt;next = p-&gt;next;
+        p-&gt;next-&gt;prev = p-&gt;prev;
+    }
+
+    // 插到 head 后面。这四行的顺序不能换，第 4 行必须最后执行。
+    // 若先写 head-&gt;next = p，第 1 行读到的 head-&gt;next 已经是 p，
+    // 于是 p-&gt;next = p，形成自环，打印时死循环——LRU 最典型的翻车点。
+    void addToHead(Node* p) {
+        p-&gt;next = head-&gt;next;        // 1 自己接上原来的第一个
+        p-&gt;prev = head;              // 2 自己的前驱是哨兵
+        head-&gt;next-&gt;prev = p;        // 3 原来第一个的前驱改成 p
+        head-&gt;next = p;              // 4 最后才动哨兵的 next
+    }
+
+public:
+    LRUCache(int capacity) : cap(capacity), sz(0) {
+        head = new Node(0, 0);
+        tail = new Node(0, 0);
+        head-&gt;next = tail;
+        tail-&gt;prev = head;
+    }
+
+    int get(int key) {
+        auto it = mp.find(key);
+        if (it == mp.end()) return -1;   // 没有返回 -1，不是 0
+        Node* p = it-&gt;second;
+        detach(p);
+        addToHead(p);                    // 这两步合起来就是 moveToHead
+        return p-&gt;val;
+    }
+
+    void put(int key, int value) {
+        if (cap &lt;= 0) return;            // 防御：容量为 0
+
+        auto it = mp.find(key);
+
+        // 分支一：已存在。只改值 + 提到最前，绝对不能 new 新节点。
+        // 若这里 new：链表出现两个同 key，map 指向新的，
+        // 旧的永远留在链上、永远不被淘汰，sz 还多加一次——泄漏 + 容量虚高。
+        if (it != mp.end()) {
+            Node* p = it-&gt;second;
+            p-&gt;val = value;
+            detach(p);
+            addToHead(p);
+            return;
+        }
+
+        // 分支二：不存在且已满，先淘汰再插入
+        if (sz == cap) {
+            Node* last = tail-&gt;prev;     // 最久没用的那个
+            mp.erase(last-&gt;key);         // 靠 Node 里存的 key 才能删掉 map 这一项
+            detach(last);
+            delete last;                 // 摘下来必须 delete
+            --sz;
+        }
+
+        // 分支三：不存在且没满
+        Node* p = new Node(key, value);
+        addToHead(p);
+        mp[key] = p;                     // 存的是指针，后面才能 O(1) 定位
+        ++sz;
+    }
+};</code></pre>
+
+<h4>测试（容量 2，LeetCode 146 官方用例）</h4>
+<pre><code>LRUCache c(2);
+c.put(1, 1);
+c.put(2, 2);
+cout &lt;&lt; c.get(1) &lt;&lt; endl;   // 1
+c.put(3, 3);                 // 淘汰 key 2
+cout &lt;&lt; c.get(2) &lt;&lt; endl;   // -1
+c.put(4, 4);                 // 淘汰 key 1
+cout &lt;&lt; c.get(1) &lt;&lt; endl;   // -1
+cout &lt;&lt; c.get(3) &lt;&lt; endl;   // 3
+cout &lt;&lt; c.get(4) &lt;&lt; endl;   // 4</code></pre>
+
+<h4>三个必被追问的点</h4>
+<table>
+  <tr><th style="width:38%">问题</th><th>答法</th></tr>
+  <tr><td>Node 里为什么要存 key？</td><td>淘汰时拿到的是 <code>tail-&gt;prev</code> 这个节点指针，要从 map 里 <code>erase</code> 必须知道它的 key。节点里没 key 就只能遍历 map 反查，O(1) 变 O(n)。</td></tr>
+  <tr><td>为什么要两个哨兵？</td><td>真实节点一定有前驱和后继，<code>detach</code> 只要两行。没哨兵的话每个函数都得特判首尾，代码量翻倍。</td></tr>
+  <tr><td>为什么用双向链表不用单向？</td><td><code>detach</code> 需要拿到前驱才能改 <code>prev-&gt;next</code>。单向链表删除是 O(n)。</td></tr>
+</table>
+
+<div class="box ok">
+<b>主动加一句（只有你能说）：</b><br>
+「真实引擎里不会用纯 LRU，全表扫描会把缓存冲干净，一般用 LRU-K 或分段 LRU。我在数仓里就遇到过全表扫描把热数据挤出去的情况。」<br>
+<span class="small">这句话把话题从数据结构引到 buffer pool，后面全是你的强项。</span>
+</div>
+
+<h3>2.3 栈（数组实现）+ 括号匹配</h3>
+<pre><code>class Stack {
+    int data[100];
+    int top;                          // 指向下一个空位
+public:
+    Stack() : top(0) {}
+    bool push(int x) {
+        if (top == 100) return false;   // 栈满
+        data[top++] = x;
+        return true;
+    }
+    bool pop() {
+        if (top == 0) return false;     // 栈空
+        --top;
+        return true;
+    }
+    int peek() const { return data[top - 1]; }   // 调用前必须保证非空
+    bool empty() const { return top == 0; }
+    int size() const { return top; }
+};
+
+bool isMatch(const string&amp; s) {
+    Stack st;
+    for (char c : s) {
+        if (c == '(' || c == '[' || c == '{') {
+            st.push(c);
+        } else if (c == ')' || c == ']' || c == '}') {
+            if (st.empty()) return false;            // 右括号多了
+            char t = (char)st.peek();
+            if ((c == ')' &amp;&amp; t != '(') ||
+                (c == ']' &amp;&amp; t != '[') ||
+                (c == '}' &amp;&amp; t != '{')) return false;  // 类型不匹配
+            st.pop();
+        }
+    }
+    return st.empty();      // 扫完必须为空："(" 要判 false
+}</code></pre>
+<table>
+  <tr><th style="width:22%">输入</th><th style="width:14%">期望</th><th>考察点</th></tr>
+  <tr><td><code>([])</code></td><td>true</td><td>正常配对</td></tr>
+  <tr><td><code>([)]</code></td><td>false</td><td>顺序错误，只看栈顶就能发现</td></tr>
+  <tr><td><code>(</code></td><td>false</td><td><b>扫完栈不为空</b>，最容易漏</td></tr>
+  <tr><td><code>)</code></td><td>false</td><td>右括号多了，栈空时 pop 崩</td></tr>
+</table>
+
+<h3>2.4 环形队列</h3>
+<pre><code>class RingQueue {
+    static const int CAP = 8;
+    int data[CAP];
+    int head, tail, cnt;      // 用 cnt 计数，绕开「空和满难区分」的问题
+public:
+    RingQueue() : head(0), tail(0), cnt(0) {}
+    bool push(int x) {
+        if (cnt == CAP) return false;
+        data[tail] = x;
+        tail = (tail + 1) % CAP;
+        ++cnt;
+        return true;
+    }
+    bool pop() {
+        if (cnt == 0) return false;
+        head = (head + 1) % CAP;
+        --cnt;
+        return true;
+    }
+    int front() const { return data[head]; }
+    int size() const { return cnt; }
+    bool empty() const { return cnt == 0; }
+};</code></pre>
+<div class="box tip">
+<b>为什么用 <code>cnt</code>：</b>只靠 <code>head == tail</code> 判断时，空和满的条件一样，分不出来。多一个计数器最省事，也不用浪费一个槽位。下标移动一律 <code>% CAP</code>。
+</div>
+
+<h3>2.5 哈希表（链地址法）</h3>
+<pre><code>struct HNode {
+    int key, val;
+    HNode* next;
+    HNode(int k, int v) : key(k), val(v), next(nullptr) {}
+};
+
+class HashMap {
+    static const int BUCKETS = 8;
+    HNode* table[BUCKETS];
+    int sz;
+    // 负数取模仍是负数，必须再 +BUCKETS 拉回正区间，否则数组越界
+    int hashIdx(int k) const { return ((k % BUCKETS) + BUCKETS) % BUCKETS; }
+public:
+    HashMap() : sz(0) { for (int i = 0; i &lt; BUCKETS; ++i) table[i] = nullptr; }
+
+    void put(int key, int val) {
+        int b = hashIdx(key);
+        for (HNode* p = table[b]; p; p = p-&gt;next)
+            if (p-&gt;key == key) { p-&gt;val = val; return; }   // 同 key 覆盖，不新建
+        HNode* n = new HNode(key, val);
+        n-&gt;next = table[b];        // 头插 O(1)
+        table[b] = n;
+        ++sz;
+    }
+
+    bool get(int key, int&amp; out) const {
+        int b = hashIdx(key);
+        for (HNode* p = table[b]; p; p = p-&gt;next)
+            if (p-&gt;key == key) { out = p-&gt;val; return true; }
+        return false;
+    }
+
+    bool remove(int key) {
+        int b = hashIdx(key);
+        HNode** pp = &amp;table[b];    // 二级指针：省掉「删头」的特判
+        while (*pp) {
+            if ((*pp)-&gt;key == key) {
+                HNode* del = *pp;
+                *pp = del-&gt;next;
+                delete del;
+                --sz;
+                return true;
+            }
+            pp = &amp;(*pp)-&gt;next;
+        }
+        return false;
+    }
+    int size() const { return sz; }
+};</code></pre>
+<table>
+  <tr><th style="width:32%">坑</th><th>说明</th></tr>
+  <tr><td>负数 key</td><td><code>-8 % 8</code> 在 C++ 里是 <code>0</code>，但 <code>-3 % 8</code> 是 <code>-3</code>，直接当数组下标就崩。<b>必须 <code>(k % N + N) % N</code></b></td></tr>
+  <tr><td>同 key 覆盖</td><td>先遍历桶内的链找同 key，找到就改值，不要新建节点</td></tr>
+  <tr><td>删链表头</td><td>用二级指针 <code>HNode**</code> 可以把「删头」和「删中间」合成一段代码</td></tr>
+  <tr><td>析构泄漏</td><td>每个桶里的链都要遍历 <code>delete</code></td></tr>
+</table>
+
+<h3>2.6 二叉树遍历</h3>
+<pre><code>struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+};
+
+void preOrder(TreeNode* r) {
+    if (!r) return;
+    cout &lt;&lt; r-&gt;val &lt;&lt; " ";    // 根在前 = 前序
+    preOrder(r-&gt;left);
+    preOrder(r-&gt;right);
+}
+
+void inOrder(TreeNode* r) {
+    if (!r) return;
+    inOrder(r-&gt;left);
+    cout &lt;&lt; r-&gt;val &lt;&lt; " ";    // 根在中间 = 中序
+    inOrder(r-&gt;right);
+}
+
+void postOrder(TreeNode* r) {
+    if (!r) return;
+    postOrder(r-&gt;left);
+    postOrder(r-&gt;right);
+    cout &lt;&lt; r-&gt;val &lt;&lt; " ";    // 根在最后 = 后序
+}
+
+// 层序必须用队列，递归做不了
+void levelOrder(TreeNode* r) {
+    if (!r) return;
+    queue&lt;TreeNode*&gt; q;
+    q.push(r);
+    while (!q.empty()) {
+        TreeNode* p = q.front(); q.pop();
+        cout &lt;&lt; p-&gt;val &lt;&lt; " ";
+        if (p-&gt;left) q.push(p-&gt;left);
+        if (p-&gt;right) q.push(p-&gt;right);
+    }
+}
+
+int treeHeight(TreeNode* r) {
+    if (!r) return 0;
+    return 1 + max(treeHeight(r-&gt;left), treeHeight(r-&gt;right));
+}</code></pre>
+<p class="small">记忆：三个递归遍历的代码完全一样，<b>只有打印那一行在动</b>。根在前叫前序，根在中间叫中序，根在最后叫后序。</p>
+<div class="box ok">
+<b>加一句引到索引（你的强项）：</b><br>
+「数据库索引用的是 B+ 树不是二叉树。二叉树每个节点只有两个分叉，树高太大，磁盘 IO 次数受不了；B+ 树一个节点放几百个 key，三到四层就能覆盖上亿行。」
+</div>
+
+<h3>2.7 String 类（三法则）</h3>
+<pre><code>class MyString {
+    char* data;
+    size_t len;
+public:
+    MyString(const char* s = "") {
+        len = strlen(s);
+        data = new char[len + 1];
+        memcpy(data, s, len + 1);
+    }
+
+    ~MyString() { delete[] data; }          // 1) 析构
+
+    // 2) 拷贝构造：深拷贝
+    // 若写成浅拷贝，两个对象共用一块 data，先析构的把内存还掉，
+    // 后析构的再 delete 就是 double free，直接崩
+    MyString(const MyString&amp; o) {
+        len = o.len;
+        data = new char[len + 1];
+        memcpy(data, o.data, len + 1);
+    }
+
+    // 3) 拷贝赋值：先判自赋值，再释放旧内存，再深拷贝
+    MyString&amp; operator=(const MyString&amp; o) {
+        if (this == &amp;o) return *this;       // 没有这行，a = a 会先 delete 自己的 data 再拷自己，读到已释放内存
+        delete[] data;
+        len = o.len;
+        data = new char[len + 1];
+        memcpy(data, o.data, len + 1);
+        return *this;
+    }
+
+    const char* c_str() const { return data; }
+    size_t size() const { return len; }
+};</code></pre>
+
+<h3>2.8 memcpy 与 memmove</h3>
+<pre><code>void* myMemcpy(void* dst, const void* src, size_t n) {
+    char* d = (char*)dst;
+    const char* s = (const char*)src;
+    while (n--) *d++ = *s++;
+    return dst;
+}
+
+// memcpy 遇到内存重叠时结果未定义，memmove 要判断方向
+void* myMemmove(void* dst, const void* src, size_t n) {
+    char* d = (char*)dst;
+    const char* s = (const char*)src;
+    if (d &lt; s) {                      // 目标在前：正序复制安全
+        while (n--) *d++ = *s++;
+    } else if (d &gt; s) {               // 目标在后：必须倒序，否则前面的数据被覆盖
+        d += n; s += n;
+        while (n--) *--d = *--s;
+    }
+    return dst;
+}</code></pre>
+<pre><code>char buf[16] = "abcdef";
+myMemmove(buf + 2, buf, 4);   // 目标在后，正序会把 abcd 覆盖成 abab
+cout &lt;&lt; buf &lt;&lt; endl;          // ababcd</code></pre>
+<div class="box tip">
+<b>面试可说的两句：</b><br>
+1. 「<code>while (n--)</code> 比 <code>for (i = 0; i &lt; n; i++)</code> 少一次比较，标准库实现常这么写。」<br>
+2. 「<code>dst</code> 用 <code>void*</code> 而不是 <code>char*</code>，是为了不丢类型信息，也方便返回给调用方链式使用。」
+</div>
+
+<!-- ================= 3 SQL ================= -->
+<h2>三、SQL 手撕（五题）</h2>
+<p>岗位标签有 <code>SQL</code> 和 <code>PLSQL</code>，手撕有相当概率是 SQL。以下写法都来自你项目里真跑过的 SQL，或者由它变形而来。</p>
+
+<h3>3.1 分组 TopN（每组取前 N）</h3>
+<pre><code>-- 每月 GMV 前 5 的品类
+with m as (
+    select date_format(d.dt, '%Y-%m') as ym, p.category as cate,
+           sum(d.amount) as amt, count(*) as item_cnt
+    from dwd_retail d
+    join dim_product p on d.stock_code = p.stock_code
+    where d.order_type = 'sale'
+      and p.is_product = 1
+      and p.category &lt;&gt; '未分类'
+    group by ym, cate
+), r as (
+    select *, row_number() over (partition by ym order by amt desc, item_cnt) as rn
+    from m
+)
+select ym, rn, cate, amt
+from r where rn &lt;= 5
+order by ym, rn;</code></pre>
+<div class="box warn">
+<b>两个易错点：</b><br>
+1. <code>row_number()</code> 只有一个排序键时，金额并列的顺序<b>不确定</b>，同一份数据跑两次结果可能不同。必须补第二排序键（这里用 <code>item_cnt</code>，也可以用 <code>cate</code>）。<br>
+2. 想要「并列都保留」就用 <code>dense_rank()</code>；<code>row_number()</code> 并列时只留一个。
+</div>
+
+<h3>3.2 连续登录（连续 N 天）</h3>
+<pre><code>-- 找出连续登录至少 3 天的用户
+select distinct id
+from (
+    select id, dt,
+           date_sub(dt, interval row_number() over (partition by id order by dt) day) as grp
+    from (select distinct id, dt from login) t   -- 先按天去重，否则一天多条记录会算错
+) x
+group by id, grp
+having count(*) &gt;= 3;</code></pre>
+<div class="box ok">
+<b>核心思路一句话：</b>连续日期的序列，减去行号之后差值相同——<code>1,2,3</code> 减 <code>1,2,3</code> 得 <code>0,0,0</code>；一旦断开，差值就变。所以按「用户 + 差值」分组，组内计数就是连续天数。
+</div>
+
+<h3>3.3 次日留存</h3>
+<pre><code>select round(100 * count(distinct b.id) / count(distinct a.id), 2) as d1_retention_pct
+from (select id, min(dt) as first_dt from login group by id) a
+left join login b
+       on b.id = a.id
+      and b.dt = date_add(a.first_dt, interval 1 day);</code></pre>
+<p><b>为什么用 <code>left join</code>：</b>要把「首日来了但次日没来」的用户也留在结果里，分母才对。写成 <code>inner join</code> 分母会缩小，留存率被高估。<code>count(distinct b.id)</code> 不会统计 <code>NULL</code>，所以没来的人自动不算进分子。</p>
+
+<h3>3.4 行转列（pivot）</h3>
+<pre><code>select id,
+       max(case when subject = '语文' then score end) as chinese,
+       max(case when subject = '数学' then score end) as math,
+       max(case when subject = '英语' then score end) as english
+from scores
+group by id;</code></pre>
+<p><b>为什么要 <code>max</code>：</b>分组后每个学生每科只有一行有值、其它行是 <code>NULL</code>，<code>max</code> 就是「取那个非空值」。<code>sum</code> 也行，但科目有重复记录时 <code>sum</code> 会加起来，<code>max</code> 更安全。</p>
+<p class="small">MySQL 没有原生 <code>pivot</code>，只能 <code>case when</code> 手写。列数固定才能这么写，列数不定就得动态拼 SQL。</p>
+
+<h3>3.5 去重保留最新一条</h3>
+<pre><code>-- 同一 email 保留 created_at 最新的那条
+delete from users
+where id not in (
+    select id from (
+        select id,
+               row_number() over (partition by email order by created_at desc) as rn
+        from users
+    ) x
+    where rn = 1
+);</code></pre>
+<div class="box warn">
+<b>为什么套了两层子查询：</b>MySQL 不允许在 <code>delete</code> 的子查询里直接查同一张表（错误 1093）。外面再包一层 <code>select ... from (...)</code> 让它变成临时结果集就能绕过。<b>这个坑面试官很爱问。</b>
+</div>
+
+<!-- ================= 4 项目自述 ================= -->
+<h2>四、项目 3 分钟自述</h2>
+<div class="quote">
+我做过两个数仓项目。第二个比较完整：英国一家礼品电商 2010 到 2011 年的交易流水，原始 54 万行，8 个字段，我用 MySQL 8 建了 ODS、DWD、DIM 三层。<br><br>
+里面有三件事和引擎有关：<br><br>
+第一，DWD 落地时我先给维表定了主键，结果一次错误的 join 被主键当场拦下——报了 1062，因为我写出了 1800 万行的笛卡尔积。那是我第一次具体感受到约束是在引擎层生效的。<br><br>
+第二，索引。我给事实表建了 <code>(dt, order_type, stock_code)</code> 的联合索引，因为查询固定按这三个条件过滤。但我一开始写成 <code>date_format(dt,'%Y-%m')</code>，索引直接失效——函数包住列就不走索引，这个我是踩了才知道的。<br><br>
+第三，对账。每层灌完都对行数和金额，三层加起来对不上就停下来查。<br><br>
+不足我也清楚：我只到「使用者 + 观察者」这一层，没读过 InnoDB 源码，也不知道 B+ 树在代码里长什么样。这正是我想做研发的原因。
+</div>
+<div class="box ok">
+<b>这段自述的作用：</b>把「没做过内核」变成「我知道内核在哪一层跟我有关」。面试官会顺着这三条问，而这三条你都答得出来。
+</div>
+
+<h3>五个必被追问</h3>
+<table>
+  <tr><th style="width:30%">追问</th><th>答法要点</th></tr>
+  <tr><td>为什么分层？</td><td>原始数据不能直接用：脏、重复（54 万去重到 53.6 万）、没有品类维度。分层是为了「重跑一层不用重跑全部」。</td></tr>
+  <tr><td>为什么一个三列索引，不是三个单列索引？</td><td>查询固定同时带这三个条件，联合索引一次定位；拆成三个要索引合并再回表，反而慢。</td></tr>
+  <tr><td><code>(dt, order_type, stock_code)</code> 换成 <code>(stock_code, dt)</code> 行不行？</td><td>不行，最左前缀。查询不带 <code>stock_code</code> 就用不上这个索引。</td></tr>
+  <tr><td>54 万行需要优化吗？</td><td>坦白说这个量级不需要。我建索引是为了练「按查询建索引」的方法，不是因为它慢。</td></tr>
+  <tr><td>你说想到引擎层，具体想做什么？</td><td>存储引擎的写入路径（redo / 刷盘），或者优化器的索引选择。这两块和我踩过的坑直接相关。</td></tr>
+</table>
+
+<h3>手撕环节的两处心理准备</h3>
+<div class="box tip">
+<b>卡在语法上时：</b>「语法我记不牢，思路是清楚的。」然后继续说思路，不要低头沉默。<br><br>
+<b>写到一半发现方向错了：</b>「这里我思路有问题，重写一遍。」——比硬撑着补补丁好。面试官看的是你怎么处理错误，不是你能不能一次写对。
+</div>
+
+<!-- ================= 5 送命题 ================= -->
+<h2>五、两个送命题与反问</h2>
+
+<h3>1.「C++ 怎么样？」（必问）</h3>
+<div class="quote">课程学过，能写基础的程序，指针、引用、STL 这些概念是清楚的，但我不敢说「扎实」——离能改存储引擎代码还有距离。我真正熟的是 SQL 和 MySQL，最近在补 C++ 基础。</div>
+<div class="box warn">
+<b>这是唯一正确的答法。</b>装熟会被两个追问打穿，而且实习岗面试官最怕的就是「简历写的和实际差一档」。
+</div>
+
+<h3>2.「为什么投研发，不投数据分析？」</h3>
+<div class="quote">因为 SQL 写多了会想知道下面发生了什么。我做数仓时反复遇到「这条语句为什么慢」「为什么加了索引用不上」，查到最后都是引擎层的事。我想往下走一层。</div>
+
+<h3>3. 加分项：主动交代可实习时长（别等他问）</h3>
+<div class="quote">我这边课已经修完了，可以从现在开始全职实习，一周五天、连续六个月没问题，异地也可以。</div>
+<p><b>必须主动说。</b>实习岗最怕招进来人跑了，你主动给确定性，等于替他消掉一个顾虑。说完这句，届别和地点的疑虑一起没了。</p>
+
+<h3>反问（挑 2–3 个，别问薪资和转正）</h3>
+<ol>
+  <li>实习生进来一般先做哪块？是存储引擎还是 SQL 引擎？</li>
+  <li>团队代码库大概什么规模，有没有 mentor 带？</li>
+  <li>对我这种「SQL 熟、C++ 生」的候选人，你们更看重哪一块？</li>
+  <li>Vastbase 是 PG 系，团队现在的重心在兼容性还是性能？</li>
+  <li>后续还有几轮，大概什么时候有结果？</li>
+</ol>
+
+<!-- ================= 附录 ================= -->
+<h2>附录：编译报错速查</h2>
+
+<h3>A. 中文注释导致的一堆假错</h3>
+<pre><code>"main": 本地函数定义是非法的
+"{": 未找到匹配令牌
+该文件包含不能在当前代码页(936)中表示的字符</code></pre>
+<p><b>原因：</b>文件是 UTF-8 无 BOM，MSVC 却按代码页 936（GBK）读。UTF-8 的中文字节被当成 GBK 解码后，会和后面的换行、<code>}</code> 错位配对，把一堆符号吞掉。编译器看到的是残缺代码，于是报「main 定义在另一个函数体内」。</p>
+<table>
+  <tr><th style="width:16%">方案</th><th>做法</th><th style="width:22%">适用</th></tr>
+  <tr><td>A 最快</td><td>删掉所有中文注释，改英文</td><td>手撕现场，30 秒解决</td></tr>
+  <tr><td>B 推荐</td><td>文件 → 另存为 → 保存按钮右边的下拉箭头 → 编码保存 → <b>UTF-8 带签名（代码页 65001）</b></td><td>项目里写中文注释</td></tr>
+  <tr><td>C 永久</td><td>项目属性 → C/C++ → 命令行 → 附加选项填 <code>/utf-8</code></td><td>整个项目一劳永逸</td></tr>
+</table>
+
+<h3>B. 常见编译错误对照</h3>
+<table>
+  <tr><th style="width:44%">报错</th><th>真正的原因</th></tr>
+  <tr><td><code>C2065: "xxx": 未声明的标识符</code></td><td>拼错、忘了 <code>#include</code>、或者作用域不对（比如在类外用了成员变量）</td></tr>
+  <tr><td><code>C2143: 语法错误: 缺少")"</code></td><td>多半是上一行少分号，或者括号不配对</td></tr>
+  <tr><td><code>C3861: "xxx": 找不到标识符</code></td><td>函数定义写在 <code>main</code> 后面但没在前面声明</td></tr>
+  <tr><td><code>LNK2019: 无法解析的外部符号</code></td><td>声明了函数但没写实现，或者项目里没加对应的 <code>.cpp</code></td></tr>
+  <tr><td><code>C1083: 无法打开包括文件</code></td><td>头文件路径没配，或写错了头文件名</td></tr>
+  <tr><td><code>error C4996</code></td><td>用了被认为不安全的函数（如 <code>strcpy</code>），加 <code>_CRT_SECURE_NO_WARNINGS</code> 或改用 <code>_s</code> 版本</td></tr>
+</table>
+
+<h3>C. 运行期崩溃的三个常见原因</h3>
+<table>
+  <tr><th style="width:30%">现象</th><th>原因</th></tr>
+  <tr><td>输出到一半卡住不动（死循环）</td><td>链表形成环。<code>p-&gt;next = p</code> 这类自环，或者两个节点互指</td></tr>
+  <tr><td>程序结束时报堆损坏 / 崩溃</td><td>对同一块内存 <code>delete</code> 了两次；或 <code>new[]</code> 配了 <code>delete</code></td></tr>
+  <tr><td>随机位置崩溃，每次不一样</td><td>访问了已释放的内存（悬空指针），或者数组越界写坏别处</td></tr>
+</table>
+
+<h3>D. 现场 checklist</h3>
+<table>
+  <tr><th style="width:6%"></th><th>项</th></tr>
+  <tr><td>[ ]</td><td>输入法切英文（中文输入法在手撕时会跳候选框）</td></tr>
+  <tr><td>[ ]</td><td>只开 VS 和会议窗口，微信/QQ/浏览器全关</td></tr>
+  <tr><td>[ ]</td><td>VS 字体 16pt，深色主题，行号打开</td></tr>
+  <tr><td>[ ]</td><td>「错误列表」固定在下方面板</td></tr>
+  <tr><td>[ ]</td><td>壁纸纯色，任务栏清理无关图标，开勿扰</td></tr>
+  <tr><td>[ ]</td><td>新建空项目 + 空 <code>main.cpp</code> 放着，别现场建</td></tr>
+  <tr><td>[ ]</td><td>纸笔在手边</td></tr>
+  <tr><td>[ ]</td><td>提前 15 分钟进会议，<b>试共享屏幕</b>（不只是麦克风）</td></tr>
+</table>
+
+<div class="box ok" style="margin-top:22px">
+<b>最后一句。</b>这场面试你赢不了 C++，但可以赢在：手写题不慌、数据库原理答得比一般本科生具体、以及不装。面试官对本科实习生的期待不是「什么都会」，是「知道自己的边界在哪，且不糊弄」。
+</div>
+
+</body>
+</html>
