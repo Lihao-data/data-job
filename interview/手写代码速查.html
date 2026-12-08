@@ -100,14 +100,15 @@
 <h3>按「明天被考到的概率」排序</h3>
 <table>
   <tr><th style="width:9%">级别</th><th style="width:30%">内容</th><th style="width:15%">本文位置</th><th>理由</th></tr>
-  <tr><td><b>P0</b></td><td>LRU Cache</td><td>2.2</td><td>buffer pool 的页面置换就是 LRU 变体，一题看穿缓存理解</td></tr>
-  <tr><td><b>P0</b></td><td>单链表增删反转</td><td>2.1</td><td>最基础，写不出等于没有 C++ 手感</td></tr>
-  <tr><td><b>P0</b></td><td>项目 3 分钟自述</td><td>第四章</td><td>唯一能主动控场的环节</td></tr>
-  <tr><td><b>P1</b></td><td>栈 / 环形队列</td><td>2.3 / 2.4</td><td>实现简单，常做「写个小部件」的题</td></tr>
-  <tr><td><b>P1</b></td><td>哈希表（链地址法）</td><td>2.5</td><td>和 LRU 配套考，考「冲突怎么处理」</td></tr>
-  <tr><td><b>P1</b></td><td>SQL 分组 TopN / 留存</td><td>第三章</td><td>岗位标签有 SQL/PLSQL，且你天天写</td></tr>
-  <tr><td><b>P2</b></td><td>二叉树遍历</td><td>2.6</td><td>概率中等，但临场能写</td></tr>
-  <tr><td><b>P2</b></td><td>String 三法则 / memcpy</td><td>2.7 / 2.8</td><td>考「语言基础」时的高频题</td></tr>
+  <tr><td><b>P0</b></td><td>LRU Cache</td><td>3.2</td><td>buffer pool 的页面置换就是 LRU 变体，一题看穿缓存理解</td></tr>
+  <tr><td><b>P0</b></td><td>数据库原理 15 问</td><td>第二章</td><td>你的差异化，比 C++ 更容易拿分</td></tr>
+  <tr><td><b>P0</b></td><td>单链表增删反转</td><td>3.1</td><td>最基础，写不出等于没有 C++ 手感</td></tr>
+  <tr><td><b>P0</b></td><td>项目 3 分钟自述</td><td>第五章</td><td>唯一能主动控场的环节</td></tr>
+  <tr><td><b>P1</b></td><td>栈 / 环形队列</td><td>3.3 / 3.4</td><td>实现简单，常做「写个小部件」的题</td></tr>
+  <tr><td><b>P1</b></td><td>哈希表（链地址法）</td><td>3.5</td><td>和 LRU 配套考，考「冲突怎么处理」</td></tr>
+  <tr><td><b>P1</b></td><td>SQL 分组 TopN / 留存</td><td>第四章</td><td>岗位标签有 SQL/PLSQL，且你天天写</td></tr>
+  <tr><td><b>P2</b></td><td>二叉树遍历</td><td>3.6</td><td>概率中等，但临场能写</td></tr>
+  <tr><td><b>P2</b></td><td>String 三法则 / memcpy</td><td>3.7 / 3.8</td><td>考「语言基础」时的高频题</td></tr>
 </table>
 
 <h3>三条铁律</h3>
@@ -118,8 +119,8 @@
 </div>
 
 <!-- ================= 1 C++ 基础 ================= -->
-<h2>一、C++ 语言基础（八问）</h2>
-<p>这八问覆盖「语言基础」这类题目的九成。答案要短，一句话点中差别，不要背定义。</p>
+<h2>一、C++ 语言基础（十六问）</h2>
+<p>第 1–8 问覆盖「语言基础」类题目的九成，答案要短、一句话点中差别；第 9 问是另外八个高频小问题的一句话版本，不求展开。</p>
 
 <h3>1. 引用和指针的区别</h3>
 <table>
@@ -174,7 +175,7 @@ delete p;   // 只调了 ~Base()，Derived 的 buf 永远泄漏</code></pre>
 <h3>6. 深拷贝与浅拷贝，三法则</h3>
 <p>类里有一个指针成员时，默认的拷贝构造和拷贝赋值做的是<b>浅拷贝</b>——只复制指针的值，两个对象指向同一块内存。结果：一个析构后，另一个成了悬空指针，再次析构就是 <code>double free</code>。</p>
 <div class="box ok">
-<b>三法则：</b>如果需要自定义<b>析构函数、拷贝构造函数、拷贝赋值运算符</b>中的任意一个，通常三个都需要写。代码见 2.7 节。
+<b>三法则：</b>如果需要自定义<b>析构函数、拷贝构造函数、拷贝赋值运算符</b>中的任意一个，通常三个都需要写。代码见 3.7 节。
 </div>
 
 <h3>7. 值传递、指针传递、引用传递</h3>
@@ -198,11 +199,90 @@ cout &lt;&lt; removed &lt;&lt; " size=" &lt;&lt; h.size() &lt;&lt; endl;       /
 <b>可以当加分点说：</b>「不要在同一个表达式里既改状态又读状态，求值顺序依赖实现。」
 </div>
 
-<!-- ================= 2 数据结构 ================= -->
-<h2>二、数据结构（八个，全部可编译）</h2>
+<h3>9. 剩下八个，各一句话</h3>
+<p>这八问出现频率略低于上面八问，但都是「问到了答不出来很难看」的类型。一句话记法，不求展开。</p>
+<table>
+  <tr><th style="width:26%">问题</th><th>一句话答法</th></tr>
+  <tr><td><code>sizeof</code> 数组与指针</td><td>数组是总字节数，指针是 8（64 位）。<b>数组作为参数传递时会退化成指针</b>，所以函数里 <code>sizeof</code> 拿不到数组长度。</td></tr>
+  <tr><td><code>struct</code> 与 <code>class</code></td><td>唯一区别是默认访问权限和默认继承方式：<code>struct</code> 是 <code>public</code>，<code>class</code> 是 <code>private</code>。</td></tr>
+  <tr><td>虚函数怎么实现的</td><td>每个含虚函数的类有一张 <b>虚函数表 vtable</b>，对象里有一个 <b>vptr</b> 指向它。调用时按 vptr 查表，所以是运行时才决定调哪个函数。</td></tr>
+  <tr><td>内存分区</td><td>栈（局部变量，函数返回自动回收）、堆（手动或智能指针）、全局/静态区、常量区、代码区。</td></tr>
+  <tr><td><code>map</code> 与 <code>unordered_map</code></td><td><code>map</code> 是红黑树，O(log n)，<b>有序</b>；<code>unordered_map</code> 是哈希表，均摊 O(1)，<b>无序</b>，要处理冲突和 rehash。</td></tr>
+  <tr><td>三种智能指针</td><td><code>unique_ptr</code> 独占、不可拷贝；<code>shared_ptr</code> 引用计数、计数归零才释放；<code>weak_ptr</code> 不增加计数，用来打破循环引用。</td></tr>
+  <tr><td>RAII</td><td>资源获取即初始化：把资源交给对象管，析构时自动释放。锁、文件、内存都靠它，保证异常路径也不泄漏。</td></tr>
+  <tr><td><code>static</code> 三种用法</td><td>函数内局部变量（生命周期延长到程序结束）；文件作用域（内部链接，别的文件看不到）；类静态成员（属于类不属于对象，所有实例共用一份）。</td></tr>
+</table>
+<div class="box warn">
+<b>答不上来的正确姿势：</b>「这个我记不清了，我的理解是……可能不准。」<b>别编。</b>编错一个，前面答对的全部打折。
+</div>
+
+<!-- ================= 2 数据库原理 ================= -->
+<h2>二、数据库原理（15 问）</h2>
+<p>这一章是你<b>唯一能主动拉开差距的地方</b>。手撕 C++ 你比不过科班，但面试官一旦问「你做过数仓，那说说索引」，能答得多具体，直接决定他把你归到哪一档。</p>
+
+<h3>索引（6 问）</h3>
+<ol>
+  <li><b>为什么用 B+ 树，不用 B 树 / 红黑树 / 哈希？</b><br>
+  B+ 树非叶子节点只存 key，扇出大 → 树矮 → 磁盘 IO 少；叶子节点之间有链表 → 范围查询可以顺序扫。红黑树每层只有两个分叉，千万级数据树高 20 层以上，磁盘 IO 受不了。哈希只能等值查询，不能范围、不能排序。</li>
+
+  <li><b>三层 B+ 树能放多少行？</b><br>
+  页 16 KB，非叶子存「键 8B + 指针 6B」约 1170 个；叶子按每行 1 KB 算约 16 行。三者相乘 <code>1170 * 1170 * 16</code>，得约 <b>2190 万行</b>。<b>你那 54 万行的表，索引高度就是 2–3 层，一次查询 2–3 次页读，根节点还常驻内存。</b>这个数字能报出来，说明你真算过。</li>
+
+  <li><b>聚簇索引与二级索引。</b><br>
+  InnoDB 的主键索引，叶子节点就是整行数据；二级索引的叶子只存「索引列 + 主键」，查其它列要<b>回表</b>。要的列都在索引里叫覆盖索引，可以免回表。</li>
+
+  <li><b>最左前缀。</b><br>
+  联合索引 <code>(a,b,c)</code>：<code>where b=1</code> 用不上；<code>where a=1 and c=2</code> 只能用到 <code>a</code> 这一段。</li>
+
+  <li><b>范围查询后面的列为什会失效？</b><br>
+  <code>where a&gt;1 and b=2</code>，<code>a</code> 是范围扫描，<code>b</code> 在索引里已经不再有序，退化成过滤。<b>你项目里 <code>date_format(dt,'%Y-%m')</code> 包住列导致索引失效，是同一类问题的另一种形式——都是「列被破坏后索引不再有序」。</b></li>
+
+  <li><b>为什么不建议用 UUID 做主键？</b><br>
+  无序插入 → 页分裂 → 随机 IO；而且 36 字节比 <code>bigint</code> 大得多，所有二级索引都跟着变胖。</li>
+</ol>
+
+<h3>事务与并发（4 问）</h3>
+<ol start="7">
+  <li><b>ACID 各靠什么实现？</b><br>
+  <b>原子性</b>靠 undo log；<b>一致性</b>由约束和业务保证；<b>隔离性</b>靠锁 + MVCC；<b>持久性</b>靠 redo log。</li>
+
+  <li><b>四个隔离级别各解决什么？</b><br>
+  读未提交（什么都不解决）→ 读已提交（防脏读）→ 可重复读（防不可重复读，MySQL 默认，靠间隙锁额外防幻读）→ 串行化。</li>
+
+  <li><b>MVCC 怎么实现的？</b><br>
+  每行有隐藏的 <code>trx_id</code> 和 <code>roll_pointer</code>；undo log 串成版本链；ReadView 判断哪个版本可见。<b>快照读走 MVCC，当前读（<code>for update</code>）走锁。</b></li>
+
+  <li><b>redo log / undo log / binlog 的区别？</b><br>
+  redo 是 InnoDB 的物理日志，循环写，用于崩溃恢复；undo 是逻辑日志，用于回滚和 MVCC；binlog 是 Server 层的逻辑日志，追加写，用于主从复制。</li>
+</ol>
+
+<h3>执行与优化（5 问）</h3>
+<ol start="11">
+  <li><b>一条 SQL 的执行流程。</b><br>
+  连接器 → （8.0 已删除查询缓存）→ 解析器 → 优化器（选索引、决定 join 顺序）→ 执行器 → 存储引擎。</li>
+
+  <li><b><code>explain</code> 最该看哪几列？</b><br>
+  <code>type</code>（<code>ALL</code> 是全表扫，最差）、<code>key</code>（实际用了哪个索引）、<code>rows</code>（预估扫描行数）、<code>Extra</code>（出现 <code>Using filesort</code> 或 <code>Using temporary</code> 就要注意）。</li>
+
+  <li><b><code>count(*)</code>、<code>count(1)</code>、<code>count(列)</code> 的区别？</b><br>
+  <code>count(列)</code> 会跳过 NULL，前两个不跳。InnoDB 里 <code>count(*)</code> 已被专门优化过，不比 <code>count(1)</code> 慢。</li>
+
+  <li><b>大表 <code>delete</code> 之后空间为什么不释放？</b><br>
+  只是把页标记成可复用，文件不会变小。要 <code>optimize table</code> 或 <code>alter table ... engine=innodb</code> 重建表才真正释放。</li>
+
+  <li><b>PostgreSQL 和 MySQL 在索引上的关键差异</b>（对方是 PG 系，这题答对了非常加分）<br>
+  PG 默认是<b>堆表 + 独立索引</b>，没有聚簇索引（除非手动 <code>cluster</code>）；支持 GIN / GiST / BRIN 这些索引类型；MVCC 用 <code>xmin</code> / <code>xmax</code> 存在行头，<b>不是 undo 版本链</b>，所以 <b>PG 的 vacuum 特别重要</b>——它不只是清理，还负责回收旧版本占的空间。</li>
+</ol>
+
+<div class="box ok">
+<b>怎么用这一章：</b>不要逐条背。挑出<b>你项目里真踩过的三条</b>——B+ 树层数、<code>date_format</code> 索引失效、回表——把这三条讲到能画出图，其余的能说一句就行。面试官不会连问 15 条，他会顺着你的回答往下追。
+</div>
+
+<!-- ================= 3 数据结构 ================= -->
+<h2>三、数据结构（八个，全部可编译）</h2>
 <p>以下代码均来自 <code>interview/code/all.cpp</code> 与 <code>cpp-practice/lru-cache</code>，在 MSVC 14.52 + C++14 下实际跑通。<b>手撕时把 <code>main</code> 里的测试也写上</b>，面试官看得到你会自测。</p>
 
-<h3>2.1 单链表</h3>
+<h3>3.1 单链表</h3>
 <p><b>节点：</b><code>val</code> 存数据，<code>next</code> 存下一个节点的地址。最后一个节点的 <code>next</code> 是 <code>nullptr</code>，<code>head == nullptr</code> 表示空表。</p>
 <pre><code>struct ListNode {
     int val;
@@ -278,7 +358,7 @@ ListNode* reverse(ListNode* head) {
 2. 删除时传的是 <code>ListNode*&amp;</code> 还是 <code>ListNode*</code>——后者删不掉头节点
 </div>
 
-<h3>2.2 LRU Cache（P0，最重要）</h3>
+<h3>3.2 LRU Cache（P0，最重要）</h3>
 <p><b>问题：</b>容量固定，满了淘汰「最久没被使用」的那个，<code>get</code> 和 <code>put</code> 都要 O(1)。</p>
 
 <h4>为什么必须两个结构配合</h4>
@@ -399,7 +479,7 @@ cout &lt;&lt; c.get(4) &lt;&lt; endl;   // 4</code></pre>
 <span class="small">这句话把话题从数据结构引到 buffer pool，后面全是你的强项。</span>
 </div>
 
-<h3>2.3 栈（数组实现）+ 括号匹配</h3>
+<h3>3.3 栈（数组实现）+ 括号匹配</h3>
 <pre><code>class Stack {
     int data[100];
     int top;                          // 指向下一个空位
@@ -444,7 +524,7 @@ bool isMatch(const string&amp; s) {
   <tr><td><code>)</code></td><td>false</td><td>右括号多了，栈空时 pop 崩</td></tr>
 </table>
 
-<h3>2.4 环形队列</h3>
+<h3>3.4 环形队列</h3>
 <pre><code>class RingQueue {
     static const int CAP = 8;
     int data[CAP];
@@ -472,7 +552,7 @@ public:
 <b>为什么用 <code>cnt</code>：</b>只靠 <code>head == tail</code> 判断时，空和满的条件一样，分不出来。多一个计数器最省事，也不用浪费一个槽位。下标移动一律 <code>% CAP</code>。
 </div>
 
-<h3>2.5 哈希表（链地址法）</h3>
+<h3>3.5 哈希表（链地址法）</h3>
 <pre><code>struct HNode {
     int key, val;
     HNode* next;
@@ -530,7 +610,7 @@ public:
   <tr><td>析构泄漏</td><td>每个桶里的链都要遍历 <code>delete</code></td></tr>
 </table>
 
-<h3>2.6 二叉树遍历</h3>
+<h3>3.6 二叉树遍历</h3>
 <pre><code>struct TreeNode {
     int val;
     TreeNode* left;
@@ -582,7 +662,7 @@ int treeHeight(TreeNode* r) {
 「数据库索引用的是 B+ 树不是二叉树。二叉树每个节点只有两个分叉，树高太大，磁盘 IO 次数受不了；B+ 树一个节点放几百个 key，三到四层就能覆盖上亿行。」
 </div>
 
-<h3>2.7 String 类（三法则）</h3>
+<h3>3.7 String 类（三法则）</h3>
 <pre><code>class MyString {
     char* data;
     size_t len;
@@ -618,7 +698,7 @@ public:
     size_t size() const { return len; }
 };</code></pre>
 
-<h3>2.8 memcpy 与 memmove</h3>
+<h3>3.8 memcpy 与 memmove</h3>
 <pre><code>void* myMemcpy(void* dst, const void* src, size_t n) {
     char* d = (char*)dst;
     const char* s = (const char*)src;
@@ -648,10 +728,10 @@ cout &lt;&lt; buf &lt;&lt; endl;          // ababcd</code></pre>
 </div>
 
 <!-- ================= 3 SQL ================= -->
-<h2>三、SQL 手撕（五题）</h2>
+<h2>四、SQL 手撕（五题）</h2>
 <p>岗位标签有 <code>SQL</code> 和 <code>PLSQL</code>，手撕有相当概率是 SQL。以下写法都来自你项目里真跑过的 SQL，或者由它变形而来。</p>
 
-<h3>3.1 分组 TopN（每组取前 N）</h3>
+<h3>4.1 分组 TopN（每组取前 N）</h3>
 <pre><code>-- 每月 GMV 前 5 的品类
 with m as (
     select date_format(d.dt, '%Y-%m') as ym, p.category as cate,
@@ -675,7 +755,7 @@ order by ym, rn;</code></pre>
 2. 想要「并列都保留」就用 <code>dense_rank()</code>；<code>row_number()</code> 并列时只留一个。
 </div>
 
-<h3>3.2 连续登录（连续 N 天）</h3>
+<h3>4.2 连续登录（连续 N 天）</h3>
 <pre><code>-- 找出连续登录至少 3 天的用户
 select distinct id
 from (
@@ -689,7 +769,7 @@ having count(*) &gt;= 3;</code></pre>
 <b>核心思路一句话：</b>连续日期的序列，减去行号之后差值相同——<code>1,2,3</code> 减 <code>1,2,3</code> 得 <code>0,0,0</code>；一旦断开，差值就变。所以按「用户 + 差值」分组，组内计数就是连续天数。
 </div>
 
-<h3>3.3 次日留存</h3>
+<h3>4.3 次日留存</h3>
 <pre><code>select round(100 * count(distinct b.id) / count(distinct a.id), 2) as d1_retention_pct
 from (select id, min(dt) as first_dt from login group by id) a
 left join login b
@@ -697,7 +777,7 @@ left join login b
       and b.dt = date_add(a.first_dt, interval 1 day);</code></pre>
 <p><b>为什么用 <code>left join</code>：</b>要把「首日来了但次日没来」的用户也留在结果里，分母才对。写成 <code>inner join</code> 分母会缩小，留存率被高估。<code>count(distinct b.id)</code> 不会统计 <code>NULL</code>，所以没来的人自动不算进分子。</p>
 
-<h3>3.4 行转列（pivot）</h3>
+<h3>4.4 行转列（pivot）</h3>
 <pre><code>select id,
        max(case when subject = '语文' then score end) as chinese,
        max(case when subject = '数学' then score end) as math,
@@ -707,7 +787,7 @@ group by id;</code></pre>
 <p><b>为什么要 <code>max</code>：</b>分组后每个学生每科只有一行有值、其它行是 <code>NULL</code>，<code>max</code> 就是「取那个非空值」。<code>sum</code> 也行，但科目有重复记录时 <code>sum</code> 会加起来，<code>max</code> 更安全。</p>
 <p class="small">MySQL 没有原生 <code>pivot</code>，只能 <code>case when</code> 手写。列数固定才能这么写，列数不定就得动态拼 SQL。</p>
 
-<h3>3.5 去重保留最新一条</h3>
+<h3>4.5 去重保留最新一条</h3>
 <pre><code>-- 同一 email 保留 created_at 最新的那条
 delete from users
 where id not in (
@@ -723,7 +803,7 @@ where id not in (
 </div>
 
 <!-- ================= 4 项目自述 ================= -->
-<h2>四、项目 3 分钟自述</h2>
+<h2>五、项目 3 分钟自述</h2>
 <div class="quote">
 我做过两个数仓项目。第二个比较完整：英国一家礼品电商 2010 到 2011 年的交易流水，原始 54 万行，8 个字段，我用 MySQL 8 建了 ODS、DWD、DIM 三层。<br><br>
 里面有三件事和引擎有关：<br><br>
@@ -753,7 +833,7 @@ where id not in (
 </div>
 
 <!-- ================= 5 送命题 ================= -->
-<h2>五、两个送命题与反问</h2>
+<h2>六、两个送命题与反问</h2>
 
 <h3>1.「C++ 怎么样？」（必问）</h3>
 <div class="quote">课程学过，能写基础的程序，指针、引用、STL 这些概念是清楚的，但我不敢说「扎实」——离能改存储引擎代码还有距离。我真正熟的是 SQL 和 MySQL，最近在补 C++ 基础。</div>
