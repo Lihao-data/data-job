@@ -22,7 +22,13 @@ __pycache__/
 *.zip
 
 # 原始数据目录：体积大，且可从数据源重新下载
-projects/*/data/
+projects/*/data/*
+# 例外：项目 3 的索引表和行政区边界是产物不是缓存，必须入库
+!projects/project3-ndvi/data/*.csv
+!projects/project3-ndvi/data/*.geojson
+
+# 临时工作区（探路脚本、中间 SQL），不入库
+.cache/
 
 # 系统文件
 .DS_Store
