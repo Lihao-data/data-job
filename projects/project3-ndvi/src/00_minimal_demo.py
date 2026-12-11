@@ -11,6 +11,7 @@ import os
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 os.environ["GDAL_DISABLE_READDIR_ON_OPEN"] = "EMPTY_DIR"  # 别让 GDAL 去列远程目录，很慢
 
@@ -22,6 +23,11 @@ import matplotlib.pyplot as plt
 from rasterio.transform import Affine
 from rasterio.warp import transform_bounds
 from rasterio.windows import from_bounds
+
+# 相对路径按脚本位置算，不按「当前工作目录」算。
+# 否则在 PyCharm 里把 working directory 设成 src/，图会写进 src/out/，看着"跑成功了"其实存错地方。
+BASE = Path(__file__).resolve().parent.parent
+OUT = BASE / "out"
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 SIGN = "https://planetarycomputer.microsoft.com/api/sas/v1/sign?href="
@@ -120,7 +126,7 @@ def main():
     print(f"    负值占比 {(v < 0).mean():.1%}  <- 这些是水面，不要删")
 
     print("[4] 出图")
-    os.makedirs("out", exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(7.5, 9), dpi=150)
     im = ax.imshow(ndvi, cmap="RdYlGn", vmin=-0.4, vmax=0.8)
     ax.set_title(
@@ -131,7 +137,7 @@ def main():
     ax.set_xticks([])
     ax.set_yticks([])
     fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02, label="NDVI")
-    path = "out/ndvi_2020_demo.png"
+    path = OUT / "ndvi_2020_demo.png"
     fig.savefig(path, bbox_inches="tight")
     print(f"    已保存 {path}（总耗时 {time.time() - t0:.1f}s）")
 
