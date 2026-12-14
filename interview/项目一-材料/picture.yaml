@@ -1,0 +1,28 @@
+board_size: 9x6
+calib_date: '2026-09-10'
+camera_matrix:
+- - 4300.466108764081
+  - 0.0
+  - 2027.0744084772841
+- - 0.0
+  - 4299.610696794318
+  - 768.8731904470484
+- - 0.0
+  - 0.0
+  - 1.0
+camera_model: MV-GE1201C-T-CL
+distortion_coefficients:
+- -0.07984879078194
+- 0.16424159992574003
+- 0.0023076906791795176
+- 0.0022388278466164598
+- 0.0
+distortion_model: pinhole_5param
+focus: locked
+image_height: 1500
+image_width: 4000
+lens: your_lens_here
+num_images: 22
+resolution: 4000x1500
+rms: 0.9646198742118753
+square_size_m: 0.028

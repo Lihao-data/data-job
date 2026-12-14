@@ -30,6 +30,16 @@ projects/*/data/*
 # 临时工作区（探路脚本、中间 SQL），不入库
 .cache/
 
+# 项目 3 的产物分级：
+# 中间栅格可重算（2.5 小时），体积 1.9MB×9，不入库
+projects/project3-ndvi/out/*.tif
+projects/project3-ndvi/out/*.png
+# 但结论图必须入库（README 要显示它）
+!projects/project3-ndvi/out/summary_*.png
+# 区县年表是核心交付物，面试官不会为了看结果去跑 2.5 小时
+# 注意：它被上面的全局 *.csv 挡着，例外必须写在这一行之后才生效
+!projects/project3-ndvi/out/district_year.csv
+
 # 系统文件
 .DS_Store
 Thumbs.db
