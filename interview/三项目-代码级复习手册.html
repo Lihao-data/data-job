@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三项目代码级复习手册 · 李浩</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1b1d21; --muted:#5b6472;
+    --line:#e4e7ec; --accent:#165d8c; --accent-soft:#e8f1f8;
+    --warn:#9a4a12; --warn-bg:#fdf3e7; --ok:#1c6b4a; --ok-bg:#e9f5ef;
+    --no:#9b2c2c; --no-bg:#fbecec; --code:#f6f8fa;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.78;
+  }
+  header{
+    background:var(--card); border-bottom:1px solid var(--line);
+    padding:16px 16px 0; position:sticky; top:0; z-index:30;
+  }
+  .wrap{ max-width:980px; margin:0 auto; padding:0 16px; }
+  header .wrap{ padding:0; }
+  h1{ font-size:19px; margin:0 0 2px; letter-spacing:.4px; }
+  .sub{ margin:0 0 10px; color:var(--muted); font-size:12.5px; }
+  nav{ display:flex; gap:2px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  nav button{
+    appearance:none; border:0; background:none; cursor:pointer;
+    font:inherit; font-size:14px; color:var(--muted);
+    padding:9px 11px 10px; border-bottom:2.5px solid transparent; white-space:nowrap;
+  }
+  nav button.on{ color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  .findbar{ display:flex; gap:8px; align-items:center; padding:6px 0 8px; border-top:1px solid var(--line); }
+  .findbar input{
+    flex:1; min-width:0; font:inherit; font-size:13px; padding:6px 10px;
+    border:1px solid var(--line); border-radius:7px; background:#fbfcfd; color:var(--ink);
+  }
+  .findbar span{ font-size:12px; color:var(--muted); white-space:nowrap; }
+  main{ max-width:980px; margin:0 auto; padding:14px 16px 100px; }
+  section.tab{ display:none; }
+  section.tab.on{ display:block; }
+  h2{ font-size:18px; margin:24px 0 8px; padding-left:9px; border-left:4px solid var(--accent); scroll-margin-top:132px; }
+  h3{ font-size:15.5px; margin:20px 0 6px; color:var(--accent); scroll-margin-top:132px; }
+  h4{ font-size:14.5px; margin:14px 0 4px; }
+  p{ margin:7px 0; }
+  a{ color:var(--accent); }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; margin:10px 0;
+  }
+  .lead{
+    background:var(--accent-soft); border:1px solid #cfe2f2; border-radius:10px;
+    padding:12px 14px; margin:10px 0;
+  }
+  .warn{ background:var(--warn-bg); border:1px solid #f1d9bd; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .no{ background:var(--no-bg); border:1px solid #eec7c7; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .ok{ background:var(--ok-bg); border:1px solid #c5e3d4; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .tag{
+    display:inline-block; font-size:12px; padding:1px 7px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent); margin-right:5px; vertical-align:1px;
+  }
+  .tag.bad{ background:var(--no-bg); color:var(--no); }
+  .tag.mid{ background:var(--warn-bg); color:var(--warn); }
+  .tag.me{ background:var(--ok-bg); color:var(--ok); }
+  .tag.team{ background:var(--warn-bg); color:var(--warn); }
+  .tag.other{ background:#eef0ff; color:#3c4aa0; }
+  code{
+    font-family:Consolas,"SFMono-Regular",Menlo,monospace; font-size:12.8px;
+    background:#eef1f5; padding:1px 5px; border-radius:4px; word-break:break-word;
+  }
+  pre{
+    margin:8px 0 12px; padding:11px 12px; overflow-x:auto;
+    background:var(--code); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; font-family:Consolas,"SFMono-Regular",Menlo,monospace;
+    font-size:12.6px; line-height:1.62; color:#1f2933; white-space:pre; tab-size:4;
+  }
+  pre code{ background:none; padding:0; font-size:inherit; }
+  .src{ font-size:12px; color:var(--muted); margin:-4px 0 8px 2px; }
+  table{ width:100%; border-collapse:collapse; background:var(--card); margin:8px 0 12px; font-size:13.8px; }
+  th,td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th{ background:#f0f3f7; font-weight:600; }
+  td.n,th.n{ text-align:right; white-space:nowrap; }
+  table.tight td, table.tight th{ padding:5px 7px; font-size:13px; }
+  .scroll{ overflow-x:auto; margin:8px 0 12px; }
+  .scroll table{ margin:0; }
+  ol,ul{ margin:6px 0; padding-left:22px; }
+  li{ margin:4px 0; }
+  details{
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:0 12px; margin:7px 0;
+  }
+  details[open]{ background:#fbfdff; }
+  details.q{ border-left-color:#6b7c93; }
+  details.q > summary::before{ content:"Q"; font-size:11px; font-weight:700; color:#6b7c93; margin-top:3px; }
+  summary{
+    cursor:pointer; padding:9px 0; font-weight:600; list-style:none;
+    display:flex; gap:8px; align-items:flex-start;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  summary::before{ content:"▸"; color:var(--accent); flex:0 0 auto; transition:transform .15s; }
+  details[open] summary::before{ transform:rotate(90deg); }
+  details.q[open] > summary::before{ transform:none; }
+  details .a{ padding:0 0 10px 20px; color:#2a2f37; }
+  details.q .a{ padding-left:22px; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .flow{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0 12px; }
+  .flow .step{
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:5px 9px; font-size:12.8px; line-height:1.45;
+  }
+  .flow .arr{ color:var(--accent); font-weight:700; }
+  .toc{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:10px 14px; margin:10px 0 14px; font-size:13.5px;
+  }
+  .toc b{ display:block; margin-bottom:4px; color:var(--muted); font-size:12.5px; font-weight:600; }
+  .toc a{ display:inline-block; margin:2px 10px 2px 0; text-decoration:none; }
+  .k{ font-weight:700; color:var(--accent); }
+  .muted{ color:var(--muted); }
+  .small{ font-size:12.8px; }
+  .nowrap{ white-space:nowrap; }
+  .dots{ border-bottom:1px dotted #9aa5b1; }
+  .flash{ animation:flash 1.3s ease; }
+  @keyframes flash{ 0%{ background:#fff3bf; } 100%{ background:var(--card); } }
+  footer{ color:var(--muted); font-size:12.5px; text-align:center; padding:18px 12px 0; }
+  #fab{ position:fixed; right:14px; bottom:16px; z-index:40; display:flex; gap:8px; }
+  #fab button{
+    border:0; border-radius:999px; padding:10px 14px; cursor:pointer;
+    background:var(--accent); color:#fff; font:inherit; font-size:13px; font-weight:600;
+    box-shadow:0 4px 14px rgba(22,93,140,.28);
+  }
+  #fab button.ghost{ background:#fff; color:var(--accent); border:1px solid #cfe2f2; box-shadow:0 3px 10px rgba(0,0,0,.08); }
+  @media (max-width:640px){
+    body{ font-size:14.5px; }
+    header{ padding:10px 12px 0; }
+    .wrap{ padding:0 12px; }
+    header .wrap{ padding:0; }
+    main{ max-width:100%; padding:12px 12px 96px; }
+    .sub{ display:none; }
+    h1{ font-size:17px; margin-bottom:4px; }
+    .grid{ grid-template-columns:1fr; }
+    nav button{ padding:8px 9px 9px; font-size:13.5px; }
+    th,td{ padding:5px 6px; }
+    pre{ font-size:12px; }
+    .scroll{ -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; }
+    .scroll table.c5{ min-width:620px; }
+    .scroll table.c4{ min-width:480px; }
+    #fab{ right:10px; bottom:12px; }
+    #fab button{ padding:9px 12px; font-size:12.5px; }
+  }
+  @media print{
+    header,#fab,.findbar{ display:none; }
+    section.tab{ display:block !important; page-break-before:always; }
+    details{ page-break-inside:avoid; }
+    details .a{ display:block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>三项目代码级复习手册</h1>
+    <p class="sub">李浩 · 2027 届 · 数据开发 / 数据分析 · 按仓库源码与记录逐段重写，不是提纲</p>
+    <nav id="tabs">
+      <button data-t="quick" class="on">数字速查</button>
+      <button data-t="p3">项目三 NDVI</button>
+      <button data-t="p2">项目二 零售数仓</button>
+      <button data-t="p1">项目一 雷达视觉</button>
+      <button data-t="talk">自我介绍</button>
+      <button data-t="quiz">抽题自测</button>
+    </nav>
+    <div class="findbar">
+      <input id="find" placeholder="在当前页正文/折叠题里找关键词，回车跳下一处（如 coverage、period_diff、k3）">
+      <span id="findinfo"></span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= 数字速查 ================= -->
+<section class="tab on" id="quick">
+  <h2>数字速查</h2>
+  <p class="muted">先看这一页。数字记错比忘词严重；下面每个数都能在后面代码页找到它来自哪一行。</p>
+
+  <div class="toc">
+    <b>本页内容</b>
+    <a href="#q-p3">项目三数字</a>
+    <a href="#q-p2">项目二数字</a>
+    <a href="#q-p1">项目一数字</a>
+    <a href="#q-err">最容易说错的 12 处</a>
+    <a href="#q-limit">三条口径铁律</a>
+  </div>
+
+  <h3 id="q-p3">项目三 · 武汉 13 区 NDVI（2016–2024）</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th style="width:18%">项</th><th>值</th><th style="width:26%">来源</th></tr>
+    <tr><td>影像</td><td>Sentinel-2 L2A 双星：2A <b>323</b> + 2B <b>280</b> = <b>603</b> 景；2016–2024，每年 6–9 月，景级云量 &lt;20%</td><td><code>scene_index.csv</code> / <code>01_scene_index.py</code></td></tr>
+    <tr><td>6 个 tile</td><td>49RGP 122 / 49RGQ 126 / 50RKU 118 / 50RKV 122 / 50RLU 61 / 50RLV 54；UTM 49 带 248 景、50 带 355 景</td><td>索引表实算</td></tr>
+    <tr><td>每年合成</td><td>每 tile 云量升序取前 <b>4</b> 景 → <b>21–24 景/年</b>；2016–2023 共 168–192 景进合成</td><td>README / 02 / TASK-04</td></tr>
+    <tr><td>索引年份分布</td><td>2016 33 / 2017 38 / 2018 54 / 2019 90 / 2020 41 / 2021 65 / 2022 122 / 2023 97 / 2024 63 景</td><td>索引表实算</td></tr>
+    <tr><td>基准与 offset</td><td>2022-01-25 起 baseline ≥ 04.00，DN 整体 +1000；索引里 <code>boa_offset=0</code> 321 景、<code>=1000</code> 282 景</td><td><code>01_scene_index.py</code> L31–36；索引表</td></tr>
+    <tr><td>数据量</td><td>整景下载约 <b>600 GB</b>；单景 L2A 约 24 个文件 / 近 1 GB，B04 单波段 240 MB</td><td>README §5.1</td></tr>
+    <tr><td>签名</td><td>SAS 临时地址约 <b>1 小时</b>过期；表里存原始 href，读时现签；<code>quote(href, safe="")</code> 必须转义</td><td><code>01_scene_index.py</code> / <code>02</code></td></tr>
+    <tr><td>目标网格</td><td>EPSG:<b>32650</b>，<b>200 m</b>，<b>689×797</b>（549,133 格）；bbox <code>[113.69,29.96,115.09,31.37]</code></td><td><code>02_ndvi_composite.py</code></td></tr>
+    <tr><td>读窗耗时</td><td>10 m 31.8 s / 20 m 17.2 s / 100 m 15.4 s / 200 m <b>18.5 s</b>（瓶颈是每景固定开销）</td><td>README §2</td></tr>
+    <tr><td>去云</td><td>SCL 剔除 <code>[0,1,3,8,9,10,11]</code>；保留 <code>[2,4,5,6,7]</code></td><td><code>02</code> L63–65</td></tr>
+    <tr><td>基准修正</td><td>顺序：先判 <code>DN&lt;=0</code> → 减 offset → 再判 <code>&lt;=0</code> → 算 NDVI；2022 全市均值 <b>0.326 → 0.503</b></td><td><code>02</code> L159–172；TASK-04 §8</td></tr>
+    <tr><td>区界坐标</td><td>阿里 DataV GeoJSON 是 <b>GCJ-02</b>；直接套 WGS-84 影像偏东约 <b>522 m</b>、偏南约 <b>266 m</b></td><td><code>_geo.py</code></td></tr>
+    <tr><td>结果表</td><td><b>117 行 × 11 列</b>（13 区 × 9 年）；列顺序见下</td><td><code>out/district_year.csv</code></td></tr>
+    <tr><td>11 列</td><td><code>adcode, district, year, ndvi_p10, ndvi_p50, ndvi_p90, px, area_km2, ndvi_mean, water_share, coverage</code></td><td>CSV 实际表头</td></tr>
+    <tr><td>全市总量</td><td>面积加权：2016 .467 / 2019 <b>.441</b>（谷）/ 2023 <b>.517</b>（峰）/ 2024 .483；<b>无单调趋势</b></td><td>README §4.1</td></tr>
+    <tr><td>2016 三种均值</td><td>13 区等权 0.3300（错）/ <b>面积加权 0.4672（唯一正确）</b>/ bbox 全图 0.5050（错）</td><td>TASK-04 §9.5</td></tr>
+    <tr><td>趋势 2016→2023</td><td>中心 7 区 <b>+0.085</b>，远城 6 区 <b>+0.052</b>（1.6 倍）；江岸 <b>+0.123</b> 最高，新洲 <b>−0.018</b> 唯一负</td><td>README §4.2</td></tr>
+    <tr><td>低覆盖</td><td>2024 武昌 <b>78.67%</b> / 洪山 <b>83.35%</b> / 新洲 <b>90.37%</b>；2016 青山 <b>87.23%</b>；2024 全区有效面积 8,212 km²（其余年 8,459–8,582）</td><td>CSV 实算</td></tr>
+    <tr><td>2024 武昌异常</td><td><code>water_share</code> 0.3543，前八年 0.263–0.287，跳 7 个点 → 样本构成变了</td><td>TASK-04 §9.6</td></tr>
+    <tr><td>water_share</td><td>= NDVI &lt; 0.05 的像元占比；硚口 9 年 <code>px=1011</code> 不变，水面格 0–18 格翻动，2022/2023 为 0</td><td>TASK-04 §9.3</td></tr>
+    <tr><td>景数与 water_share</td><td>2016/2020 各 21 景，water_share 均值 0.1071 / 0.1052（24 景年约 0.082–0.085）；8 年 r = −0.754</td><td>TASK-04 §9.4</td></tr>
+    <tr><td>校验</td><td>39 组区×年独立重算零差异；13 区面积合计 8,459（2016）等；东湖中心 9 年 NDVI 全负；p2 稳定 −0.23~−0.40</td><td>TASK-04 §9</td></tr>
+  </table></div>
+
+  <h3 id="q-p2">项目二 · 英国在线零售订单数仓（MySQL 8.0）</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th style="width:18%">项</th><th>值</th><th style="width:24%">来源</th></tr>
+    <tr><td>原始数据</td><td>UCI Online Retail II · 2010-2011：<b>541,910 行 × 8 列</b>；2010-12-01 ~ 2011-12-09；305 个营业日；25,900 张发票；4,372 个实名客户；3,958 个编码</td><td>README §1</td></tr>
+    <tr><td>去重</td><td>八列全同重复 <b>5,268</b> 行 → DWD <b>536,642</b> 行（541,910 − 5,268）</td><td><code>02</code> / 实算</td></tr>
+    <tr><td>体检数</td><td>客户 ID 空 135,080（24.93%）；数量负 10,624；单价 ≤0 2,517；单价 =0.001 共 4 行；描述空 1,454；描述最长 36 字符；|单行金额| 最大 168,469.60</td><td>README §1.1</td></tr>
+    <tr><td>三层表</td><td>ODS <code>ods_retail</code> 541,910（无主键）；DWD <code>dwd_retail</code> 536,642（不设主键，3 索引）；DIM <code>dim_product</code> 3,958（PK stock_code）；DIM <code>dim_category_rule</code> 65 条；ADS 月×品类 Top5 <b>65 行</b></td><td>README §2</td></tr>
+    <tr><td>订单三分类</td><td><code>sale</code> 526,052 行 / 10,631,066.74；<code>cancel</code> 9,251 行 / −893,979.73；<code>adjust</code> 1,339 行 / −11,062.06；合计 536,642 行 / <b>9,726,024.95</b></td><td>README §3</td></tr>
+    <tr><td>坏账 bug</td><td>第一版按 <code>quantity&lt;0</code> 判调整，行数全对，但 <code>sale</code> 算出 10,620,004.68，比正确值 <b>少 11,062.06</b>；三行 <code>A</code> 前缀 <code>Adjust bad debt</code>，<code>quantity=+1</code>、单价 +11062.06 / −11062.06 / −11062.06；改成先判 C% 再判 A%</td><td><code>02</code>；README §2.3</td></tr>
+    <tr><td>cancel 差额</td><td>ODS 中 C 前缀 9,288，去重后 9,251，少 37 是重复行被去重，不是漏数</td><td>README §3</td></tr>
+    <tr><td>GMV vs 净营收</td><td>GMV 10,631,066.74 − 退货 893,979.73 − 坏账 11,062.06 = 净营收 9,726,024.95，差约 90 万</td><td>README §3.1</td></tr>
+    <tr><td>商品维表</td><td>3,958 个 stock_code 中 <b>3,943</b> 个是商品（is_product=1）；黑名单 11 类费用码 + <code>gift_0001_*</code>；最初用 5 位数字正则，错 17 个</td><td><code>03</code>；README §1.3</td></tr>
+    <tr><td>众数规则</td><td>商品名取 <code>description</code> 众数；并列按 <b>length desc</b> 再按字母序；12 个码同频并列，字母序选错 4 个</td><td><code>03</code>；README §4</td></tr>
+    <tr><td>variant_cnt</td><td>1：3,203 个；≥2：645 个；0：110 个（全是 <code>adjust</code> 盘亏、price=0，按 stock_code 兜底命名）；18 个码商品名仍是备注，sale 行数 0</td><td>README §4.4</td></tr>
+    <tr><td>品类规则</td><td><code>dim_category_rule</code> <b>65</b> 条；<code>priority</code> 越大越优先，排序 <code>priority desc, length(keyword) desc, keyword</code>；第一版升序错 199 个（9.7%），第二版字母序错 52 个</td><td><code>04</code>/<code>05</code>；README §5.3</td></tr>
+    <tr><td>品类覆盖</td><td>首轮 56 条：商品 52.1% / 销售额 63.1%；补 9 词：53.6% / <b>69.4%</b>；未分类销售额 36.9% → <b>30.6%</b>；最终 未分类 1,830 / 已分类 2,113 / 非商品 15</td><td>README §5.4</td></tr>
+    <tr><td>抽样准确率</td><td>固定种子抽 25 个：22 明确正确 / 1 明确错（BLUE HARMONICA IN BOX → 收纳）/ 2 边界；<b>22/25 ≈ 88%</b>（宽松 96%）</td><td>README §8.1</td></tr>
+    <tr><td>复购五档</td><td>1 单：1,494 人 / 34.43% / 6.91%；2 单：835 / 19.24% / 8.30%；3–4：895 / 20.63% / 13.53%；5–9：724 / 16.69% / 19.95%；<b>10+：391 / 9.01% / 51.31%</b></td><td>README §7.2</td></tr>
+    <tr><td>客户口径</td><td>曾实名 4,372；有效买家 <b>4,339</b>；差 33 人只出现在撤单/坏账；实名行 392,733（74.66%）/ 金额 8,887,226.89（83.60%）；匿名 133,319 / 1,743,839.85（16.40%）；客单 13.08 vs 22.63</td><td>README §7.1</td></tr>
+    <tr><td>订单数口径</td><td><code>sale</code> 且实名 <code>count(distinct invoice)</code> = <b>18,536</b> 单；<code>count(*)</code> 392,733 商品行；<code>count(distinct dt)</code> 305；一张发票平均 25.38 行，最多 1,114 行</td><td>README §7.1 Q2</td></tr>
+    <tr><td>cohort</td><td>13 个首购月 × m0–m12（13×14）；91 个有观测格，<b>78 格 NULL</b>；13 个 cohort 人数合计 13,055；2010-12 共 885 人</td><td><code>07</code>；README §7.3–7.4</td></tr>
+    <tr><td>留存</td><td>10 个可比 cohort 的 m1 均值 <b>19.97%</b>；2010-12 m1 36.61% 是圣诞季异常；2011-12 只有 8 天、41 人</td><td>README §7.4</td></tr>
+    <tr><td>2011-12</td><td>8 天，GMV 637,808.33，日均 <b>79,726.04</b> 全年最高；11 月 26 天，日均 57,841.03</td><td>README §7.1 Q3</td></tr>
+    <tr><td>业务结论</td><td>1–4 月厨房餐具；5–11 月包袋；12 月纸品文具；包袋 8 月占当月 25.0%；灯饰 11 月 15.1%；纸品文具 12 月前 8 天占当月 40.3%、全年 32.5%</td><td>README §6</td></tr>
+    <tr><td>反直觉</td><td>首饰 299 个商品（最多）销售额占 0.4%（最低）；包袋 153 个商品（第 9）销售额占 10.8%（第 1）</td><td>README §6.3</td></tr>
+    <tr><td>RFM</td><td>R 阈值 30/90/180/270 天；M 分位点 248.61 / 487.02 / 932.97 / 2,054.36；不用 <code>ntile(5)</code>；1 单 1,494 人被切开 868 + 626</td><td><code>07</code>；README §7.5</td></tr>
+    <tr><td>RFM 发现</td><td>R=5 的 1,668 人（38.4%）贡献 70.78% 金额；客户 12346：r1 f1 m5，1 单 77,183.60；客户 16446：r5 f2 m5，2 单 168,472.50</td><td>README §7.5</td></tr>
+  </table></div>
+
+  <h3 id="q-p1">项目一 · 相机-激光雷达-云台跟踪系统</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th style="width:18%">项</th><th>值</th><th style="width:24%">来源</th></tr>
+    <tr><td>团队与边界</td><td><b>8 人</b>团队；我负责相机这一路：驱动接入、ROI 配置、内参标定，交付内参 YAML。整机联调、YOLO、雷达、云台、状态机均不是我</td><td>事实卡 §1</td></tr>
+    <tr><td>相机</td><td>迈德威视 <b>MV-GE1201C-T-CL</b>；Sony IMX226，1/1.7″；像元 1.85 μm；原始 <b>4000×3000</b></td><td>事实卡 §2</td></tr>
+    <tr><td>工作 ROI</td><td><b>4000×1500</b>；OffsetX=0，OffsetY=750（垂直居中）；镜头 <b>8 mm</b> 定焦，F/5.6 锁死</td><td>yaml / 事实卡</td></tr>
+    <tr><td>标定输入</td><td><b>22 张</b>，棋盘 <b>9×6 内角点</b>，方格 <b>28.0 mm</b>（<code>square_size_m: 0.028</code>）；剔除阈值 1.5 px，本次零剔除；张正友法</td><td>yaml / 事实卡</td></tr>
+    <tr><td>内参</td><td>fx <b>4300.4661</b>、fy <b>4299.6107</b>（差 0.86 px）；cx <b>2027.0744</b>、cy <b>768.8732</b>；图心 2000 / 750，偏 27.07 / 18.87 px</td><td>yaml</td></tr>
+    <tr><td>畸变</td><td>k1 <b>−0.07985</b>，k2 <b>0.16424</b>，p1 0.00231，p2 0.00224，<b>k3 = 0</b>；<code>distortion_model: pinhole_5param</code> 是字段名，第 5 个参数实际为 0</td><td>yaml</td></tr>
+    <tr><td>RMS</td><td><b>0.9646 px</b>（yaml 原值 0.9646198742）；平均 0.7878；最大 1.1318（第 6 张）；最小 0.4276（第 16 张）</td><td>yaml / 报告</td></tr>
+    <tr><td>角度换算</td><td>atan(0.9646 / 4300) = <b>0.01285° ≈ 0.013°</b>；系统要求 <b>0.1°</b>；余量约 <b>7.8–8 倍</b></td><td>事实卡 §3.2</td></tr>
+    <tr><td>视场角</td><td>水平 <b>49.88°</b>（2·atan(2000 / 4300.4661)）；垂直 <b>19.79°</b>（2·atan(750 / 4299.6107)）</td><td>事实卡 §3.1</td></tr>
+    <tr><td>失效标定</td><td>第一次 <b>cy = 1597</b>，图高只有 1500；原因是 SDK 自定义 ROI 只返回上半幅 1500 行、约束不足；改垂直居中 OffsetY=750 重标后 cy = 768.87</td><td>事实卡 §3.3</td></tr>
+    <tr><td>k3 证据</td><td>放开 5 参数时 k3 冲到 <b>1.02</b>；k1 只有 −0.08；实拍边缘畸变很小；固定 k3=0 后 RMS 基本不变</td><td>事实卡 §1</td></tr>
+    <tr><td>帧率实测</td><td>天花板 <b>9.69 fps</b>（连 640×480 也 9.69）；Low/Mid/High = 4.28 / 6.78 / 9.69；满宽高度 3000→4.84、2400→4.84、2160→6.61、<b>1800→9.69、1500→9.69</b></td><td><code>camera_config.py</code> 记录 / 事实卡 §9</td></tr>
+    <tr><td>集成断点</td><td><code>main.py:101</code> 传 <b>fx=fy=1000</b>、cx=2000、cy=750；<code>decision.py:40</code> 默认 fx=fy=1000、cx=640、cy=360；全项目搜 yaml / camera_matrix / undistort 零命中；4300 与 1000 两套内参角度差 <b>4.3 倍</b></td><td>事实卡 §8</td></tr>
+    <tr><td>死区/增益</td><td>代码注释：<code>0.1 rad ≈ 100 px ≈ 5.7°（fx/fy=1000 时）</code>；死区、增益按 1000 调过，换真内参必须重调并重新上机验证</td><td>事实卡 §8.3</td></tr>
+    <tr><td>队友数字</td><td>YOLOv8n / 326 张（228 / 65 / 33）/ mAP50 0.994 / ONNX 12.2 MB 是姚政远；雷达 154 s / 313,951 包 / 3,013 万点是团队。只能说“我们组”</td><td>事实卡 §1、§7</td></tr>
+  </table></div>
+
+  <h3 id="q-err">最容易说错的 12 处</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>不要说</th><th>正确</th></tr>
+    <tr><td>RMS 0.966 / 0.9663</td><td><b>0.9646 px</b></td></tr>
+    <tr><td>k1 = 0.03</td><td><b>k1 = −0.07985（约 −0.08）</b></td></tr>
+    <tr><td>张定友</td><td><b>张正友</b></td></tr>
+    <tr><td>影像中心 / 图心 cx、cy</td><td><b>主点</b>（principal point）</td></tr>
+    <tr><td>NDVI 检索云量 &lt;10%</td><td>索引脚本阈值 <b>&lt;20%</b>；<code>my_tools.search</code> 的默认 10 只是默认参数</td></tr>
+    <tr><td>603 景都参与了合成</td><td>603 是 9 年检索索引；每年每 tile 取云量最低 4 景，年合成 <b>21–24 景</b></td></tr>
+    <tr><td>“总体在变绿”</td><td><b>中心城区在变绿；全市总量无单调趋势</b>（2019 谷底、2023 峰值）</td></tr>
+    <tr><td>“13 个区 2024 年全不能用 / 把 2024 整年删掉”</td><td>只有 <b>武昌 / 洪山 / 新洲</b> 覆盖率低，标出后不进趋势；其余 10 区 2024 照用</td></tr>
+    <tr><td>发票去重 / 按客户去重</td><td>只能八列整行去重；一张发票平均 <b>25.38</b> 行商品明细</td></tr>
+    <tr><td>18,536 是“正常单数量”</td><td>是 <b>sale 且实名</b>口径的 <code>count(distinct invoice)</code>；全部发票 25,900</td></tr>
+    <tr><td>4,339 是“全部客户”</td><td>是<b>有效买家</b>；曾出现实名 4,372（多 33 个只撤单/坏账）；匿名客户未计入</td></tr>
+    <tr><td>“我的标定已用于整机 / 标定构成视觉闭环”</td><td>交付了 YAML，但集成代码仍是 <b>fx=1000</b> 占位值；是我后来核对代码发现的</td></tr>
+  </table></div>
+
+  <h3 id="q-limit">三条口径铁律</h3>
+  <div class="lead">
+    <p><b>1. 先说口径，再说数字。</b>“武汉市 NDVI”必须说明是<b>面积加权</b>；“客户数”必须说明是<b>实名有效买家</b>；“订单数”必须说明是 <code>sale</code>、实名、<code>count(distinct invoice)</code>。</p>
+    <p><b>2. 没观测 ≠ 0。</b>cohort 没有观测的 78 格是 <code>NULL</code>，不是 0；2011-12 只有 8 天，是“观测不全”，不是“业务崩了”。</p>
+    <p><b>3. 区分“我做的”“我们组做的”“后来核对发现的”。</b>三分线一旦混，面试官问两层就穿。主动说边界不扣分，把队友的活说成自己的才扣分。</p>
+  </div>
+</section>
+<!-- ================= 项目三 NDVI ================= -->
+<section class="tab" id="p3">
+  <h2>项目三 · 武汉市 13 区 NDVI（2016–2024）</h2>
+  <div class="lead">
+    一句话定位：<b>把 9 年 603 景 Sentinel-2 L2A 影像，按 13 个行政区聚合成一张 117 行的区×年表</b>。这不是“用遥感库算个图”，而是一条完整的栅格数据管道：<b>检索 → 签名 → 读窗 → 去云 → 基准修正 → 重投影 → 中值合成 → 区界掩膜 → 统计聚合 → 出表</b>。
+  </div>
+
+  <div class="toc">
+    <b>本页内容（代码级）</b>
+    <a href="#p3-files">1 文件清单与分工</a>
+    <a href="#p3-data">2 三个数据契约</a>
+    <a href="#p3-00">3 梯子与 00b/00c/00d</a>
+    <a href="#p3-tools">4 my_tools.py</a>
+    <a href="#p3-index">5 01_scene_index.py</a>
+    <a href="#p3-comp">6 02_ndvi_composite.py</a>
+    <a href="#p3-agg">7 03_aggregate.py 与 _geo.py</a>
+    <a href="#p3-plot">8 04_plot_summary.py</a>
+    <a href="#p3-bugs">9 全部坑与证据</a>
+    <a href="#p3-qa">10 追问与禁区</a>
+  </div>
+
+  <h2 id="p3-files">1. 文件清单与分工</h2>
+  <p>整个项目 11 个 Python 文件、1,290 行，按执行顺序如下。面试前要能说出每个文件“输入什么、输出什么、解决哪一个问题”。</p>
+  <div class="scroll"><table class="tight c5">
+    <tr><th>顺序</th><th>文件</th><th class="n">行数</th><th>输入 → 输出</th><th>职责 / 性质</th></tr>
+    <tr><td>0</td><td><code>src/00_minimal_demo.py</code></td><td class="n">89</td><td>STAC → 一张 png</td><td>最小可运行样例；<b>梯子，不是交付物</b>（里面还留着一个小 bug，见 §3.1）</td></tr>
+    <tr><td>0b</td><td><code>src/00b_search_one.py</code></td><td class="n">72</td><td>POST 一次 → 打印 JSON 结构</td><td>你第一次独立写网络请求，只打印不落盘</td></tr>
+    <tr><td>0c</td><td><code>src/00c_sign.py</code></td><td class="n">46</td><td>原始 href → 带 SAS 的 href</td><td>验证“原始地址打不开、必须签名”</td></tr>
+    <tr><td>0d</td><td><code>src/00d_read.py</code></td><td class="n">120</td><td>一景 B04/B08 → 窗口 NDVI 统计</td><td>打通签名、读窗、坐标变换、NDVI 计算</td></tr>
+    <tr><td>0e</td><td><code>src/01e_composite_two.py</code></td><td class="n">119</td><td>两景 → 一张二景合成图</td><td>把“去云 + nanmedian + 对齐”三件事在最小规模上跑通</td></tr>
+    <tr><td>1</td><td><code>src/01_scene_index.py</code></td><td class="n">126</td><td>9 年 STAC → <code>data/scene_index.csv</code></td><td>索引表（本项目的 ODS）；不下载影像、不存签名</td></tr>
+    <tr><td>2</td><td><code>src/02_ndvi_composite.py</code></td><td class="n">296</td><td>索引表 → 9 张 <code>ndvi_YYYY.tif</code></td><td>正式合成：读窗、重试、去云、BOA 修正、重投影、逐年 nanmedian</td></tr>
+    <tr><td>3</td><td><code>src/03_aggregate.py</code> + <code>_geo.py</code></td><td class="n">40 + 94</td><td>9 张 tif + 区界 → <code>district_year.csv</code></td><td>区界坐标纠偏、逐区掩膜、区内统计、拼表落盘</td></tr>
+    <tr><td>4</td><td><code>src/04_plot_summary.py</code></td><td class="n">116</td><td>CSV → 结论图</td><td>13×9 热力矩阵 + 2016→2023 变化条形图</td></tr>
+    <tr><td>工具</td><td><code>src/my_tools.py</code></td><td class="n">172</td><td>—</td><td>公共函数：<code>search / sign / read_window / my_ndvi / statistic / my_draw</code>；<b>工具模块</b></td></tr>
+    <tr><td>工具</td><td><code>src/_geo.py</code></td><td class="n">94</td><td>GCJ-02 GeoJSON → WGS-84</td><td>坐标纠偏与区界读取；<b>工具模块</b></td></tr>
+  </table></div>
+  <p class="src">分工说明：按仓库任务书与开发记录，<code>00b/00c/00d/01e/01_scene_index/03_aggregate</code> 是你逐段自己写通的；<code>my_tools.py</code>、<code>_geo.py</code> 是公共工具模块；<code>02</code> 这条 296 行的正式合成脚本里有协作调试（GDAL 崩溃）时写进去的部分。面试被问“代码是不是你写的”，就按这个边界说，不要用“全部独立完成”。</p>
+
+  <h3>一句话串起整条链路</h3>
+  <div class="flow">
+    <span class="step">STAC 检索<br>603 景索引</span><span class="arr">→</span>
+    <span class="step">SAS 签名<br>1 小时有效</span><span class="arr">→</span>
+    <span class="step">COG Range 读窗<br>只取武汉 bbox</span><span class="arr">→</span>
+    <span class="step">SCL 去云<br>剔 7 类坏像元</span><span class="arr">→</span>
+    <span class="step">BOA offset<br>先判 0 再减 1000</span><span class="arr">→</span>
+    <span class="step">重投影<br>统一 32650 / 200 m</span><span class="arr">→</span>
+    <span class="step">逐年 nanmedian<br>21–24 景 → 1 张</span><span class="arr">→</span>
+    <span class="step">GCJ-02→WGS-84<br>13 区掩膜</span><span class="arr">→</span>
+    <span class="step">117×11 CSV<br>+ 结论图</span>
+  </div>
+
+  <h2 id="p3-data">2. 三个数据契约（字段级）</h2>
+
+  <h3>2.1 <code>data/scene_index.csv</code>：一行 = 一景（603 行 × 11 列）</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>列</th><th>含义 / 取值</th><th>代码位置</th></tr>
+    <tr><td><code>item_id</code></td><td>STAC 条目唯一 id，如 <code>S2A_MSIL2A_20160917T025542_N0212_R032_T50RKV_20210213T014407</code>；tile 从中用正则提取并和官方 <code>s2:mgrs_tile</code> 双路校验</td><td><code>01_scene_index.py</code> L67, L78, L102–105</td></tr>
+    <tr><td><code>date</code></td><td>成像日期 <code>YYYY-MM-DD</code>，取 <code>properties.datetime[:10]</code></td><td>L79</td></tr>
+    <tr><td><code>platform</code></td><td><code>Sentinel-2A</code> 323 景 / <code>Sentinel-2B</code> 280 景</td><td>L80；索引实算</td></tr>
+    <tr><td><code>cloud_cover</code></td><td>整景云量百分比（检索条件 <code>&lt;20</code>），中位数 7.72、p95 18.62</td><td>L81</td></tr>
+    <tr><td><code>utm_zone</code></td><td>49 或 50；由 id 中 <code>_T(\d{2})([A-Z]{3})_</code> 提取</td><td>L23, L68</td></tr>
+    <tr><td><code>tile</code></td><td>如 <code>50RKV</code>；6 个：49RGP / 49RGQ / 50RKU / 50RKV / 50RLU / 50RLV</td><td>L83</td></tr>
+    <tr><td><code>b04_href</code> / <code>b08_href</code> / <code>scl_href</code></td><td><b>原始地址，不是签名地址</b>；签名约 1 小时过期，存进表第二天全 403</td><td>L84–86；文件头注释</td></tr>
+    <tr><td><code>processing_baseline</code></td><td>形如 <code>2.12 / 3.00 / 4.00 / 5.09 / 5.10 / 5.11</code>；优先读 <code>s2:processing_baseline</code>，缺 key 则按日期兜底</td><td>L71–74</td></tr>
+    <tr><td><code>boa_offset</code></td><td><b>0 或 1000</b>；baseline ≥ 4.00 记 1000。实测 0 有 321 景、1000 有 282 景</td><td>L75</td></tr>
+  </table></div>
+
+  <h3>2.2 <code>out/ndvi_YYYY.tif</code>：9 张年度合成栅格</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>属性</th><th>值</th></tr>
+    <tr><td>尺寸 / 分辨率</td><td>689 列 × 797 行；200 m × 200 m；一景 bbox 一像素约 0.04 km²</td></tr>
+    <tr><td>坐标系</td><td>EPSG:32650（UTM 50N，米）</td></tr>
+    <tr><td>transform</td><td><code>Affine(200, 0, l, 0, -200, t)</code>，左上角 x 约 180540.5、y 约 3475345.9；往右一格 +200，往下一格 −200</td></tr>
+    <tr><td>数据类型 / nodata</td><td>float32；nodata = <code>NaN</code>；单波段；deflate 压缩</td></tr>
+    <tr><td>像素值</td><td>NDVI ∈ [−1, 1]；云、云影、雪、无数据、被遮窗口外全是 NaN</td></tr>
+  </table></div>
+
+  <h3>2.3 <code>out/district_year.csv</code>：主交付物（117 行 × 11 列）</h3>
+  <p class="muted">注意：实际 CSV 的列顺序来自 <code>my_tools.statistic()</code>，不是 README 表格里的叙述顺序。打开表核对时以 CSV 为准。</p>
+  <div class="scroll"><table class="tight c4">
+    <tr><th>#</th><th>列</th><th>定义 / 来源</th><th>典型值</th></tr>
+    <tr><td>1</td><td><code>adcode</code></td><td>行政区划码（int），来自 GeoJSON 的 <code>properties.adcode</code></td><td>420102 江岸区</td></tr>
+    <tr><td>2</td><td><code>district</code></td><td>区名</td><td>江岸区</td></tr>
+    <tr><td>3</td><td><code>year</code></td><td>年份 int</td><td>2016</td></tr>
+    <tr><td>4</td><td><code>ndvi_p10</code></td><td>区内有效像元 NDVI 第 10 百分位</td><td>−0.2513</td></tr>
+    <tr><td>5</td><td><code>ndvi_p50</code></td><td>中位数</td><td>0.2303</td></tr>
+    <tr><td>6</td><td><code>ndvi_p90</code></td><td>第 90 百分位</td><td>0.4030</td></tr>
+    <tr><td>7</td><td><code>px</code></td><td><b>有效</b>像元数（掩膜为 True 且 NDVI 非 NaN 的像元）</td><td>2010</td></tr>
+    <tr><td>8</td><td><code>area_km2</code></td><td><code>px × 0.04</code>，是<b>参与统计的有效面积</b>，不是行政区面积</td><td>80.40</td></tr>
+    <tr><td>9</td><td><code>ndvi_mean</code></td><td>区内有效像元的<b>算术平均</b>（按像元，不按面积加权；网格等面积所以等价）</td><td>0.1851</td></tr>
+    <tr><td>10</td><td><code>water_share</code></td><td><code>(ndvi &lt; 0.05).mean()</code>，是“低 NDVI 像元占比”，不是水面面积</td><td>0.1473</td></tr>
+    <tr><td>11</td><td><code>coverage</code></td><td><code>px / 掩膜格数(m.sum())</code>，该区该年被观测到的比例</td><td>0.9985</td></tr>
+  </table></div>
+  <p class="src">生成位置：<code>my_tools.py</code> L135–153 <code>statistic()</code> 里构造的 dict 字段顺序；<code>03_aggregate.py</code> L32–36 转 DataFrame、落盘（<code>utf-8-sig</code> 带 BOM，Excel 打开中文不乱码）。</p>
+
+  <h2 id="p3-00">3. 梯子与 00b / 00c / 00d：最小闭环</h2>
+
+  <h3>3.1 <code>00_minimal_demo.py</code>（89 行）：只跑一景、一个窗口</h3>
+  <p>它做四件事：搜 2020 年 8 月云量最低的一景 → 签名 → 读主城区窗口的 B04/B08 → 算 NDVI 出图。窗口不是随便选的：<code>BBOX_LONLAT = (114.30, 30.63, 114.50, 30.78)</code>，因为单景 T50RKV 只覆盖 30.61°N 以北，压到 30.63 才能让整块落在一景里；武汉全市跨 2 个 UTM 带、4 个以上 tile，单景做不到。</p>
+  <pre><code>BASE = Path(__file__).resolve().parent.parent   # 相对脚本位置算路径，不按 cwd
+OUT = BASE / "out"
+feats = search(BBOX_LONLAT, "2020-08-01", "2020-08-31")   # my_tools.search，默认 cloud_lt=10
+it = feats[0]
+red, prof = read_window(it["assets"]["B04"]["href"], BBOX_LONLAT)
+nir, _ = read_window(it["assets"]["B08"]["href"], BBOX_LONLAT)
+ndvi = my_ndvi(red, nir)
+...
+f"... 均值 {v.mean():.2f}"   # ← 这里引用了未定义的 v</code></pre>
+  <p><b>读代码能发现的小瑕疵：</b><code>my_ndvi()</code> 返回的是 <code>(ndvi, v)</code> 二元组，这行却把返回值整体赋给 <code>ndvi</code>，标题里又引用了未定义的 <code>v</code>。说明它是“梯子脚本”，只用于跑通 API，不是交付链路；正式链路是 <code>01 → 02 → 03</code>，不依赖它。面试不用主动讲这个，但被要求“现场读一段代码”时，你能指出未定义变量比背结论更有说服力。</p>
+  <p><b>另一处：</b><code>BASE</code> 注释写明“相对路径按脚本位置算，不按当前工作目录算”，否则在 PyCharm 里把 working directory 设成 <code>src/</code>，图会写进 <code>src/out/</code>，看着跑成功其实存错地方。</p>
+
+  <h3>3.2 <code>00b_search_one.py</code>（72 行）：一次 POST，看清返回结构</h3>
+  <p>只发一个 STAC 检索请求并打印：状态码、<code>len(features)</code>、<code>properties</code> 的键、前三个 <code>id</code>、第一条的 B04 原始 href。不写 CSV、不循环 9 年、不 import pandas/rasterio/numpy。</p>
+  <pre><code>body = {
+    "collections": ["sentinel-2-l2a"],
+    "bbox": [113.70, 30.35, 114.65, 31.00],              # 西, 南, 东, 北
+    "datetime": f"{year}-06-01T00:00:00Z/{year}-09-30T23:59:59Z",  # Z 不能省
+    "query": {"eo:cloud_cover": {"lt": 20}},
+    "limit": 500,
+}
+req = urllib.request.Request(
+    STAC, data=json.dumps(body).encode(),
+    headers={"Content-Type": "application/json"},
+)
+with urllib.request.urlopen(req) as resp:
+    status = resp.status
+    raw = resp.read()
+    return json.loads(raw)</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>要点</th><th>说明</th></tr>
+    <tr><td>为什么是 POST</td><td><code>urllib.request.Request</code> 传了 <code>data=</code> 就是 POST；检索条件放在 JSON body 里</td></tr>
+    <tr><td>五个键缺一不可</td><td><code>collections / bbox / datetime / query / limit</code></td></tr>
+    <tr><td>常见报错</td><td>没带 <code>Content-Type: application/json</code> → 400；bbox 顺序写成北南东西 → 400 或 0 景；datetime 少 <code>Z</code> → 400；返回 bytes 没 <code>json.loads</code> 就下标 → <code>TypeError</code></td></tr>
+    <tr><td>为什么 limit=500</td><td>实测每年最多一百多景，500 一次取完，不需要翻页</td></tr>
+  </table></div>
+
+  <h3>3.3 <code>00c_sign.py</code>（46 行）：原始 href → 临时地址</h3>
+  <pre><code>SIGN = "https://planetarycomputer.microsoft.com/api/sas/v1/sign?href="
+def sign(href):
+    with urllib.request.urlopen(SIGN + urllib.parse.quote(href, safe='')) as r:
+        return json.loads(r.read())["href"]</code></pre>
+  <ul>
+    <li><b>GET</b>（不传 data），不需要 Content-Type。</li>
+    <li><b>必须 <code>quote(href, safe='')</code></b>：原始地址里带 <code>?</code> <code>&amp;</code> <code>/</code>，不转义会被服务端当成自己的查询参数，直接 400。</li>
+    <li>返回是 dict，取 <code>["href"]</code>；新地址会多出 <code>?sv=...&amp;sig=...&amp;se=...</code>，长度多 200 字符以上。</li>
+    <li>有效期约 1 小时 → 所以 <b>索引表只存原始 href，读时现签</b>。</li>
+    <li>签名本身不改变数据，只是给 Blob 一个读权限的临时票据；所以并发时可以对同一 href 缓存签名（02 里用 <code>_SIGNED</code> + 锁）。</li>
+  </ul>
+
+  <h3>3.4 <code>00d_read.py</code>（120 行）：读一块窗口，算 NDVI</h3>
+  <p>这里第一次出现整个项目最关键的几行：</p>
+  <pre><code>utm = transform_bounds("EPSG:4326", src.crs, *bbox_lonlat)       # ① 经纬度 → 影像自己的 UTM 米制
+win = from_bounds(*utm, src.transform).round_offsets().round_lengths()  # ② 米制框 → 行列窗口
+c0 = max(0, win.col_off)
+r0 = max(0, win.row_off)
+c1 = min(src.width,  int(win.width + win.col_off))               # ③ 和单景范围求交集
+r1 = min(src.height, int(win.height + win.row_off))
+if c1 &lt;= c0 or r1 &lt;= r0: raise ValueError(...)
+covered = (c1 - c0) * (r1 - r0) / (win.width * win.height)
+if covered &lt; 0.9: print("⚠ 框只有 ... 落在这一景里，要拼接")
+win = rasterio.windows.Window(c0, r0, c1 - c0, r1 - r0)
+shape = (max(1, int(win.height) // down), max(1, int(win.width) // down))
+arr = src.read(1, window=win, out_shape=shape).astype("float32")
+prof = src.profile.copy()
+prof.update(width=arr.shape[1], height=arr.shape[0],
+            transform=src.window_transform(win) * Affine.scale(down, down))</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>步骤</th><th>为什么这么做 / 不做会怎样</th></tr>
+    <tr><td>① <code>transform_bounds("EPSG:4326", src.crs, ...)</code></td><td>影像是 UTM（单位米），你的框是经纬度（度）。不转直接进 <code>from_bounds</code>，算出的窗口宽度可能是 0 → 报 <code>zero-size array to reduction</code>，看起来像 numpy 的错，其实是窗口算错</td></tr>
+    <tr><td>② <code>from_bounds(...).round_offsets().round_lengths()</code></td><td>得到 <code>Window(col_off, row_off, width, height)</code>，即“从第几列、第几行起，取多宽多高”</td></tr>
+    <tr><td>③ 起止取交集</td><td>bbox 会超出单景范围；不裁剪，rasterio 会<b>静默返回细带</b>，看着读成功其实只剩 5%</td></tr>
+    <tr><td><code>covered &lt; 0.9</code> 告警</td><td>提示这块框大部分在别的 tile 里，需要拼接（正式版 02 用统一网格重投影解决）</td></tr>
+    <tr><td><code>.astype("float32")</code></td><td><b>最致命</b>：L2A 原始 DN 是 uint16。如果 <code>nir - red</code> 在 uint16 上做，水面（red &gt; nir）会下溢成 65535 量级的大正数，NDVI 变 0.99，水面全成最茂密植被。读出来第一件事就转 float32</td></tr>
+    <tr><td><code>down=2</code>、<code>out_shape</code></td><td>降到 20 m（10 m 原图的一半）：COG 自带金字塔，只要 1/4 数据。实测同一 19×17 km 窗口：10 m 60.5 s → 20 m 11.6 s，均值 0.299 vs 0.301（差 0.002）</td></tr>
+    <tr><td><code>window_transform(win) * Affine.scale(down, down)</code></td><td>读出的是降采样数组，<b>元数据里的 transform 必须同步缩放</b>，否则像素坐标和地理坐标对不上；<code>prof = src.profile.copy()</code> 不能直接改原 <code>src.profile</code></td></tr>
+  </table></div>
+  <p><b>NDVI 那三行（00d 里）：</b></p>
+  <pre><code>ok = (red > 0) &amp; (nir > 0)                  # 0 = nodata，不是反射率 0
+ndvi = np.where(ok, (nir - red) / (nir + red + 1e-9), np.nan)
+v = ndvi[np.isfinite(ndvi)]
+print(f"负值占比 {(v < 0).mean():.1%}  &lt;- 这些是水面，不要删")</code></pre>
+  <ul>
+    <li>L2A 反射率是 <b>×10000 的整数</b>（1500 表示 0.15）；算 NDVI 时比值里 10000 约掉了，不用先除；但一旦要设绝对阈值（反射率 &gt; 0.3），必须先 <code>/10000</code>。</li>
+    <li><code>red&gt;0 &amp; nir&gt;0</code> 剔的是 nodata = 0；<code>+1e-9</code> 防除零；<code>np.isfinite</code> 再兜一次。</li>
+    <li>负 NDVI 是长江、东湖水面，<b>不是脏数据</b>；用 <code>ndvi &gt; 0</code> 过滤会把武汉大片水域悄悄删掉，全市均值变成“陆地均值”。</li>
+    <li><code>1e-9</code> 与后文 02 里直接 <code>(nir-red)/(nir+red)</code> 的区别：02 先剔了 ≤0 和 NaN，不会 0/0，再用 <code>np.errstate</code> 屏蔽警告、<code>isfinite</code> 过滤，等价。</li>
+  </ul>
+
+  <h2 id="p3-tools">4. <code>my_tools.py</code>（172 行）：公共函数逐个说清</h2>
+  <p class="src">文件头注释原文：“一些比较有用得获取数据,处理数据的方法”。这是练手与正式链路共用的工具模块；<code>03_aggregate.py</code> 只 import 了 <code>statistic</code>。</p>
+  <div class="scroll"><table class="tight c4">
+    <tr><th>函数</th><th>签名 / 关键实现</th><th>用在哪些脚本</th><th>必须知道的细节</th></tr>
+    <tr><td><code>search</code></td><td><code>search(bbox, start, end, cloud_lt=10, limit=20)</code>；POST STAC，返回 features 按 <code>eo:cloud_cover</code> 升序</td><td>00_minimal_demo、01e 里有本地版</td><td><b>默认 cloud_lt=10、limit=20</b> 只是默认参数；正式索引脚本 <code>01_scene_index.py</code> 自己写了 <code>cloud_lt=20, limit=500</code>。别把默认 10 说成正式阈值</td></tr>
+    <tr><td><code>sign</code></td><td>GET 签名接口，<code>quote(href, safe="")</code>，返回 <code>["href"]</code></td><td>00_minimal_demo、01e、00c 本地版、00d 本地版</td><td>约 1 小时过期；正式并发版在 02 里有缓存 + 重试</td></tr>
+    <tr><td><code>read_window</code></td><td><code>read_window(href, bbox_lonlat, down=2)</code>，返回 <code>(arr, prof)</code>；先签名、再 <code>transform_bounds</code>、裁剪、降采样、改 profile</td><td>00_minimal_demo、01e</td><td><code>down=2</code> 是“降到 20 m”（10m 原图一半）；SCL 原生 20m 时 <code>down</code> 应给 1（01e 里 <code>read_window(scl_href, ..., 1)</code>，否则 SCL 变 40m，形状对不上）</td></tr>
+    <tr><td><code>my_ndvi</code></td><td><code>ok=(red&gt;0)&amp;(nir&gt;0)</code>；<code>np.where(ok, (nir-red)/(nir+red+1e-9), np.nan)</code>；返回 <code>(ndvi, v)</code> 并打印有效像元、均值、p5/p95、负值占比</td><td>00_minimal_demo、01e</td><td>返回<b>二元组</b>；正式 02 不调用它，自己在重投影后算</td></tr>
+    <tr><td><code>one_district</code></td><td><code>arr[mask]</code> 压成一维，再取 <code>np.isfinite</code></td><td>statistic 内部</td><td>不剔 NaN 就把整个区均值变 NaN（而且不报错）</td></tr>
+    <tr><td><code>statistic</code></td><td>遍历 <code>(adcode, name, m)</code>，<code>v.size &lt; 100</code> 打印警告并 <code>continue</code>；构造 11 列 dict</td><td>03_aggregate</td><td>列顺序、<code>water_share=(v&lt;0.05).mean()</code>、<code>area=px*0.04</code>、<code>coverage=v.size/m.sum()</code> 都在这；<code>round(...,4)</code> 防 CSV 脏小数</td></tr>
+    <tr><td><code>my_draw</code></td><td><code>imshow(cmap="RdYlGn", vmin=-0.4, vmax=0.8)</code>，保存 <code>out/{name}.png</code></td><td>01e</td><td>正式 02 自己画图（vmin=-0.2, vmax=0.8）不调它</td></tr>
+    <tr><td>环境变量</td><td>文件顶部（import rasterio 之前）设 <code>GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"</code></td><td>my_tools 及多数练手脚本</td><td>必须在 import rasterio 之前；作用是别让 GDAL 去列远程 COG 所在目录（一次几十个请求，很慢）</td></tr>
+  </table></div>
+  <div class="warn"><b>易被追问：<code>my_tools.py</code> 里的 <code>search</code> 和 <code>01_scene_index.py</code> 里的 <code>search</code> 有什么区别？</b><br>两个都存在。前者是练手工具（默认 cloud_lt=10, limit=20，返回按云量排序）；后者是正式索引脚本自己的实现（cloud_lt=20、limit=500、带 tile 双路校验、顺带把 baseline 和 boa_offset 写进表）。背数字以正式脚本为准：<b>20%</b>。</div>
+
+  <h2 id="p3-index">5. <code>01_scene_index.py</code>（126 行）：索引表的每一行怎么来</h2>
+
+  <h3>5.1 常量与两个阈值</h3>
+  <pre><code>STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+BBOX = [113.69, 29.96, 115.09, 31.37]   # 武汉全市 + 缓冲，[西, 南, 东, 北]
+YEARS = range(2016, 2025)               # 2015 年 6–9 月云量&lt;20% 的景数为 0，故从 2016 起
+TILE_PAT = re.compile(r"_T(\d{2})([A-Z]{3})_")
+OFFSET_BASE = 4.00
+OFFSET_DN = 1000
+OFFSET_START = "2022-01-25"</code></pre>
+  <ul>
+    <li><b>为什么从 2016 开始</b>：不是拍脑袋十年，是扫过 2015–2024：2015 年 6–9 月符合条件的影像为 <b>0</b>（Sentinel-2A 2015 年 6 月才发射）。所以是 2016–2024 共 <b>9 年</b>。</li>
+    <li><b>bbox `[113.69, 29.96, 115.09, 31.37]`</b>：由 13 区边界实测外扩得到；太小会切掉汉南、新洲等边缘，之前返工过。</li>
+    <li><b>为什么每年只取 6–9 月</b>：武汉亚热带，植被季相差异大；只用夏季 4 个月，跨年才可比。</li>
+    <li><b>为什么检索阈值 20% 而后面还有 SCL</b>：整景云量不代表武汉上空云量（一景 110 km×110 km），所以两级过滤：<b>景级 &lt;20% + 像元级 SCL 去云</b>。</li>
+  </ul>
+
+  <h3>5.2 <code>search()</code> 与 <code>to_row()</code>：一景怎么变一行</h3>
+  <pre><code>def search(year, cloud_lt=20, limit=500):
+    body = {
+        "collections": ["sentinel-2-l2a"],
+        "bbox": BBOX,
+        "datetime": f"{year}-06-01T00:00:00Z/{year}-09-30T23:59:59Z",
+        "query": {"eo:cloud_cover": {"lt": cloud_lt}},
+        "limit": limit,
+    }
+    req = urllib.request.Request(STAC, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        return json.loads(r.read())["features"]</code></pre>
+  <p>每景解析成一行时做了四件事：</p>
+  <ol>
+    <li><b>缺波段就跳过</b>：<code>if not {"B04","B08","SCL"} &lt;= set(assets): return None</code>。不硬塞空值，否则问题拖到读图时才炸。</li>
+    <li><b>tile 正则 + 官方字段双路校验</b>：<code>_T(\d{2})([A-Z]{3})_</code> 提取 <code>50RKV</code>，若官方 <code>s2:mgrs_tile</code> 存在且不一致直接 <code>raise ValueError</code>。</li>
+    <li><b>baseline 先读官方、缺了按日期兜底</b>：<code>p.get("s2:processing_baseline")</code>，为 <code>None</code> 时按 <code>datetime[:10] &gt;= "2022-01-25"</code> 判 4.0 / 3.0；再 <code>float()</code>。</li>
+    <li><b>offset 由 baseline 决定</b>：<code>offset = 1000 if baseline &gt;= 4.00 else 0</code>，写进 <code>boa_offset</code> 列。</li>
+  </ol>
+  <p>主程序把一年年结果 <code>extend</code> 成列表，构造 <code>pd.DataFrame(rows, columns=COLUMNS)</code>，写 <code>data/scene_index.csv</code>（<code>utf-8-sig</code>），并打印：总行数、utm_zone 分布、tile 分布、boa_offset 分布、日期范围、云量 p50/p95、前 3 行。</p>
+
+  <h3>5.3 索引表实测结果（603 行）</h3>
+  <div class="grid">
+    <div class="scroll"><table class="tight">
+      <tr><th>字段</th><th>分布</th></tr>
+      <tr><td>platform</td><td>Sentinel-2A <b>323</b> / 2B <b>280</b></td></tr>
+      <tr><td>utm_zone</td><td>50 带 355 / 49 带 248</td></tr>
+      <tr><td>tile</td><td>49RGP 122、49RGQ 126、50RKU 118、50RKV 122、50RLU 61、50RLV 54</td></tr>
+      <tr><td>boa_offset</td><td>0：321 / 1000：282</td></tr>
+      <tr><td>processing_baseline</td><td>2.12 261；5.10 107；4.00 77；3.00 60；5.09 49；5.11 49</td></tr>
+      <tr><td>日期范围</td><td>2016-07-09 ~ 2024-09-30</td></tr>
+      <tr><td>云量</td><td>中位数 7.72%；p95 18.62%</td></tr>
+    </table></div>
+    <div class="scroll"><table class="tight">
+      <tr><th>年份</th><th class="n">索引景数</th><th>进合成（文档口径）</th></tr>
+      <tr><td>2016</td><td class="n">33</td><td>21</td></tr>
+      <tr><td>2017</td><td class="n">38</td><td>22</td></tr>
+      <tr><td>2018</td><td class="n">54</td><td>24</td></tr>
+      <tr><td>2019</td><td class="n">90</td><td>24</td></tr>
+      <tr><td>2020</td><td class="n">41</td><td>21</td></tr>
+      <tr><td>2021</td><td class="n">65</td><td>24</td></tr>
+      <tr><td>2022</td><td class="n">122</td><td>24</td></tr>
+      <tr><td>2023</td><td class="n">97</td><td>24</td></tr>
+      <tr><td>2024</td><td class="n">63</td><td>24</td></tr>
+    </table></div>
+  </div>
+  <p class="src">左表全部由 <code>data/scene_index.csv</code> 直接统计；右列“进合成”来自 README 与 02 的选景规则（每 tile 云量升序取前 4）。索引景数 ≠ 合成景数，这是最常被追问的第一件事。</p>
+
+  <h2 id="p3-comp">6. <code>02_ndvi_composite.py</code>（296 行）：正式合成脚本逐段拆</h2>
+  <p>这是全项目最长、最“工程”的文件。记住它的骨架：<b>环境与常量 → 签名（带缓存/重试）→ 目标网格 → 读一景并重投影 → 一景算 NDVI → 选景 → 逐年合成与落盘</b>。</p>
+
+  <h3>6.1 文件头的 4 个环境变量（顺序和取值都有原因）</h3>
+  <pre><code>os.environ["GDAL_DISABLE_READDIR_ON_OPEN"] = "EMPTY_DIR"  # 别让 GDAL 列远程目录
+os.environ["GDAL_HTTP_MAX_RETRY"] = "3"
+os.environ["GDAL_HTTP_RETRY_DELAY"] = "1"
+os.environ["GDAL_NUM_THREADS"] = "1"</code></pre>
+  <ul>
+    <li><code>EMPTY_DIR</code>：避免 GDAL 打开一个 COG 时去列同目录下的几十个文件，浪费请求。</li>
+    <li><code>GDAL_NUM_THREADS=1</code>：<b>本项目最诡异的坑</b>。GDAL 内部解压/请求线程池不是线程安全的；Python 侧再开 <code>ThreadPoolExecutor</code>，在 Windows 上跑 20 景以上会随机崩在 <b>heap corruption（退出码 <code>0xC0000374</code>，进程直接消失、无 traceback）</b>。所以关掉 GDAL 自己的线程，只保留 Python 这一层；<code>WORKERS</code> 默认 1，环境变量 <code>NDVI_WORKERS</code> 最多试 3，不要超过 4。</li>
+    <li>另一组重试是脚本自己的：<code>RETRY_CODES = (429, 500, 502, 503)</code>，签名和读窗各重试 4 次，退避 <code>3 × 2^attempt</code> = 3 s / 6 s / 12 s。</li>
+    <li><code>NDVI_SUFFIX</code>（环境变量）：试跑输出加后缀，如 <code>ndvi_2024_t8.tif</code>，不覆盖正式文件；<code>NDVI_WORKERS</code> 控制并发。</li>
+  </ul>
+
+  <h3>6.2 常量与“什么算坏像元”</h3>
+  <pre><code>BBOX = (113.69, 29.96, 115.09, 31.37)   # 武汉全市，由 13 区边界实测得出
+RES = 200                                # 目标分辨率，米
+TGT_CRS = "EPSG:32650"                   # 统一到 50N 带，49N 的景重投影过来
+WORKERS = int(os.environ.get("NDVI_WORKERS", "1"))
+RETRY_CODES = (429, 500, 502, 503)
+SUFFIX = os.environ.get("NDVI_SUFFIX", "")
+
+# 剔除的 SCL 类别：nodata / 饱和 / 云影 / 中概率云 / 高概率云 / 卷云 / 雪
+# 保留：2 暗区 / 4 植被 / 5 裸土 / 6 水 / 7 未分类低概率
+BAD_SCL = np.array([0, 1, 3, 8, 9, 10, 11], dtype="uint8")</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>SCL 值</th><th>含义</th><th>处理</th></tr>
+    <tr><td>0</td><td>No data</td><td class="tag bad">剔除</td></tr>
+    <tr><td>1</td><td>Saturated or defective</td><td class="tag bad">剔除</td></tr>
+    <tr><td>2</td><td>Dark area pixels</td><td class="tag me">保留</td></tr>
+    <tr><td>3</td><td>Cloud shadows</td><td class="tag bad">剔除</td></tr>
+    <tr><td>4</td><td>Vegetation</td><td class="tag me">保留</td></tr>
+    <tr><td>5</td><td>Not vegetated（裸土等）</td><td class="tag me">保留</td></tr>
+    <tr><td>6</td><td>Water</td><td class="tag me">保留（水是负 NDVI，要留着）</td></tr>
+    <tr><td>7</td><td>Unclassified（低概率）</td><td class="tag me">保留</td></tr>
+    <tr><td>8 / 9 / 10</td><td>Cloud medium / high probability</td><td class="tag bad">剔除</td></tr>
+    <tr><td>11</td><td>Snow / ice（武汉夏季基本不会出现，仍按坏值处理）</td><td class="tag bad">剔除</td></tr>
+  </table></div>
+  <p><b>口径选择</b>：只剔明确的坏像元，宁可留噪声也不删真地表。比如保留“未分类低概率 7”而不是宁错杀。<code>np.isin(scl, BAD_SCL)</code> 是逐像元判断，返回同形状布尔数组，和 <code>np.where</code> 一个家族。</p>
+
+  <h3>6.3 签名缓存 <code>sign()</code></h3>
+  <pre><code>_SIGNED = {}
+_SIGN_LOCK = threading.Lock()
+
+def sign(href):
+    """原始地址 -> 签名地址。同一 href 只签一次（并发下加锁）。"""
+    with _SIGN_LOCK:
+        if href in _SIGNED:
+            return _SIGNED[href]
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(
+                SIGN + urllib.parse.quote(href, safe=""), timeout=60
+            ) as r:
+                url = json.loads(r.read())["href"]
+            with _SIGN_LOCK:
+                _SIGNED[href] = url
+            return url
+        except urllib.error.HTTPError as e:
+            if e.code in RETRY_CODES and attempt &lt; 3:
+                time.sleep(3 * 2 ** attempt)
+                continue
+            raise</code></pre>
+  <ul>
+    <li>每景 B04/B08/SCL 三个 href，各自签一次；同一进程里缓存，断点重跑或一年内多次调用不重复签。</li>
+    <li>加锁是为了 <code>ThreadPoolExecutor</code> 下多个线程同时读写字典。</li>
+    <li>1 小时有效期：一次运行一年 21–24 景 × 3 波段，签完立即用，不会过期；索引表不存签名。</li>
+  </ul>
+
+  <h3>6.4 目标网格 <code>target_grid()</code></h3>
+  <pre><code>def target_grid():
+    l, b, r, t = transform_bounds("EPSG:4326", TGT_CRS, *BBOX)
+    w = int(round((r - l) / RES))
+    h = int(round((t - b) / RES))
+    return Affine(RES, 0, l, 0, -RES, t), w, h</code></pre>
+  <p>把经纬度 bbox 投到 32650，按 200 m 算宽高：<b>689 × 797</b>。返回的 <code>Affine(200, 0, l, 0, -200, t)</code> 表示：左上角坐标 <code>(l, t)</code>，向右一格 x +200，向下一格 y −200。9 年所有合成图共用这一套 transform，所以区界掩膜只需按年份循环、网格完全一致。</p>
+
+  <h3>6.5 读一景并重投影 <code>read_to_grid()</code> / <code>_read_once()</code></h3>
+  <pre><code>def _read_once(href, tgt_transform, tgt_w, tgt_h, resampling):
+    dst = np.full((tgt_h, tgt_w), np.nan, dtype="float32")     # 空洞先填 nan
+    with rasterio.open(sign(href)) as src:
+        utm = transform_bounds("EPSG:4326", src.crs, *BBOX)     # 4326 -> 该景 UTM（可能是 32649/32650）
+        win = from_bounds(*utm, src.transform).round_offsets().round_lengths()
+        c0, r0 = max(0, int(win.col_off)), max(0, int(win.row_off))
+        c1 = min(src.width, int(win.col_off + win.width))
+        r1 = min(src.height, int(win.row_off + win.height))
+        if c1 &lt;= c0 or r1 &lt;= r0:
+            return None
+        win = rasterio.windows.Window(c0, r0, c1 - c0, r1 - r0)
+
+        out_w = max(1, int(round(win.width * src.res[0] / RES)))
+        out_h = max(1, int(round(win.height * src.res[1] / RES)))
+        arr = src.read(1, window=win, out_shape=(out_h, out_w), resampling=resampling)
+
+        src_transform = src.window_transform(win) * Affine.scale(win.width / out_w, win.height / out_h)
+        reproject(source=arr, destination=dst,
+                  src_transform=src_transform, src_crs=src.crs,
+                  dst_transform=tgt_transform, dst_crs=TGT_CRS,
+                  resampling=resampling, src_nodata=0, dst_nodata=np.nan,
+                  init_dest_nodata=False)
+    return dst</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>行</th><th>在干什么 / 为什么</th></tr>
+    <tr><td><code>dst = np.full(..., nan)</code></td><td>目标图先全部设 NaN；没被任何一景覆盖到的格子保持 NaN（最终覆盖率 &lt;100% 的来源）</td></tr>
+    <tr><td><code>transform_bounds("EPSG:4326", src.crs, *BBOX)</code></td><td>每个 tile 可能是 49 带（32649）或 50 带（32650），必须转到<b>这一景自己的</b> CRS 再算窗口</td></tr>
+    <tr><td>裁剪到 <code>[0, width] × [0, height]</code></td><td>bbox 跨 6 个 tile，对单景来说窗口只有一部分落在图内；显式裁并检查空窗口；不裁 rasterio 会静默返回细带</td></tr>
+    <tr><td><code>out_w = win.width * src.res[0] / RES</code></td><td><b>直接读成目标分辨率大小</b>（B04/B08 原 10 m → 缩 20 倍；SCL 原 20 m → 缩 10 倍），省一次大数组内存拷贝；真正的对齐由下一步 <code>reproject</code> 完成</td></tr>
+    <tr><td><code>src_transform = window_transform(win) * Affine.scale(win.width/out_w, ...)</code></td><td>因为读出数组被缩放了，源 transform 必须同步按“原窗口像素 / 输出像素”缩放，否则源坐标错位</td></tr>
+    <tr><td><code>reproject(...)</code></td><td>把每一景重投影到统一 32650 / 200 m 网格；<code>src_nodata=0</code>（DN 0 不算有效值）、<code>dst_nodata=np.nan</code>；<code>init_dest_nodata=False</code> 保留 dst 里已有的值/NaN 不被整体重置</td></tr>
+    <tr><td>重采样方式</td><td>B04 / B08 用 <code>Resampling.bilinear</code>（连续反射率，双线性平滑）；SCL 用 <code>Resampling.nearest</code>（<b>类别标签</b>，双线性会插出“2.5 类”这种不存在的值）</td></tr>
+  </table></div>
+  <p><b>为什么统一到 EPSG:32650</b>：武汉跨两个 UTM 带（西边蔡甸/汉南 49N，主城和东边 50N），不统一直接拼会错位几百米；重投影到同一网格后，9 张图的行列号一一对应，可以直接做逐年中值和逐年区县掩膜。</p>
+
+  <h3>6.6 一景 → 一张 200 m 的 NDVI 图 <code>one_scene()</code></h3>
+  <pre><code>red = read_to_grid(row["b04_href"], tgt_transform, tgt_w, tgt_h, Resampling.bilinear)
+nir = read_to_grid(row["b08_href"], tgt_transform, tgt_w, tgt_h, Resampling.bilinear)
+scl = read_to_grid(row["scl_href"], tgt_transform, tgt_w, tgt_h, Resampling.nearest)
+if red is None or nir is None or scl is None:
+    return tag, None
+
+# 顺序不能乱：先认 DN=0 这个 nodata，再减 boa_offset，最后才算 NDVI。
+red[red &lt;= 0] = np.nan          # 0 是 nodata，不是反射率 0
+nir[nir &lt;= 0] = np.nan
+off = int(row["boa_offset"]) if "boa_offset" in row.index else 0
+if off:
+    red = red - off
+    nir = nir - off
+    red[red &lt;= 0] = np.nan
+    nir[nir &lt;= 0] = np.nan
+with np.errstate(invalid="ignore", divide="ignore"):
+    ndvi = (nir - red) / (nir + red)
+ndvi[~np.isfinite(ndvi)] = np.nan
+
+# 逐像元去云
+bad = np.isin(np.nan_to_num(scl, nan=0).astype("uint8"), BAD_SCL)
+ndvi[bad] = np.nan</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>顺序</th><th>为什么</th></tr>
+    <tr><td>1. 先 <code>&lt;=0 → NaN</code></td><td>原始 DN=0 表示“这里无数据”（卫星成像条带之外）；如果先减 1000，0 会变成 −1000，本来无数据的地方被赋了一个“值”，之后还可能通过别的判断混进统计</td></tr>
+    <tr><td>2. 减 <code>boa_offset</code></td><td>2022-01-25 起 baseline 04.00 的景 DN 整体 +1000，不减则 <code>nir+red</code> 变大、NDVI 被压向 0（详见 §9）</td></tr>
+    <tr><td>3. 再 <code>&lt;=0 → NaN</code></td><td>减完 offset 后 ≤0 的值置 NaN（清零/负值不参与运算）</td></tr>
+    <tr><td>4. 算 NDVI、<code>isfinite</code> 过滤</td><td><code>np.errstate</code> 屏蔽除零/无效警告；最后统一把 ±inf、NaN 置 NaN</td></tr>
+    <tr><td>5. SCL 逐像元去云</td><td><code>np.nan_to_num(scl, nan=0)</code> 把 SCL 里的 NaN 当 0（nodata），再 <code>astype("uint8")</code> 后 <code>isin(BAD_SCL)</code>；云/云影/雪所在的 NDVI 格子全部置 NaN</td></tr>
+    <tr><td>异常处理</td><td>整段包在 <code>try/except</code>，一景失败只打印 <code>! date tile 失败：Errno...</code> 并返回 <code>(tag, None)</code>，不中断整年</td></tr>
+  </table></div>
+  <div class="warn"><b>被追问“2022 年不修正会怎样”，要带两个数：</b>不修正时 2022–2024 三年全市 bbox 均值会从 0.50 左右掉到 <b>0.326 / 0.362 / 0.344</b>；修正后回到 <b>0.503 / 0.551 / 0.522</b>。物理证据不是“均值好看了”，而是<b>东湖中心水体 9 年 NDVI 必须为负</b>（修前 2022 东湖变成正），以及 p2 稳定在 −0.23~−0.40。</div>
+
+  <h3>6.7 选景 <code>select_year()</code>：为什么按 tile 分层取 4 景</h3>
+  <pre><code>def select_year(df, year, top=None):
+    sub = df[df["date"].str.startswith(str(year))].copy()
+    if sub.empty:
+        return sub
+    if top:
+        sub = (sub.sort_values(["tile", "cloud_cover"])
+                  .groupby("tile", group_keys=False)
+                  .head(top))
+    return sub.sort_values("date").reset_index(drop=True)</code></pre>
+  <ul>
+    <li><b>为什么按 tile 而不是按年一刀切</b>：各 tile 的景数差异很大（有的 tile 一景都没有，有的一堆），按年取前 N 会让某个 tile 一景不剩，合成后整块地是洞。按 <code>tile</code> 分组、<code>cloud_cover</code> 升序、每组取前 <code>top</code>，6 个 tile × 4 = 最多 24 景；有的 tile 不足 4 景，所以是 <b>21–24 景/年</b>（2016、2020 各 21 景）。</li>
+    <li><b>为什么是 4</b>：中值要 ≥3 景才具备“剔异常”的能力（2 景中值退化为均值）；试过 8 景，代价翻倍、边际收益很小（TASK-04 记录用 8 景试补 2024）。</li>
+    <li><b>一个必须知道的代码事实</b>：<code>top</code> 默认是 <code>None</code>，即不筛就用全年全部景；它由命令行 <code>--top N</code> 控制。README §2 的最终口径是“每 tile 取前 4 景、每年 21–24 景”，所以要复现最终结果应跑 <code>02_ndvi_composite.py all --top 4</code>；README §7 的复现命令 <code>python src/02_ndvi_composite.py all</code> 没写 <code>--top 4</code>，这是仓库里的一个命令口径缺口，被问“你实际怎么跑的”时按 <b>--top 4</b> 说，不要说“默认就是 4”。</li>
+  </ul>
+
+  <h3>6.8 合成、落盘、画图 <code>main()</code> / <code>run_one()</code></h3>
+  <pre><code>OUT.mkdir(parents=True, exist_ok=True)
+tif = OUT / f"ndvi_{year}{SUFFIX}.tif"
+if tif.exists():
+    print(f"{year} 年已有 {tif.name}，跳过（要重跑先删掉它）")
+    return None
+
+tgt_transform, tgt_w, tgt_h = target_grid()
+with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+    results = list(ex.map(one_scene, [(r, tgt_transform, tgt_w, tgt_h) for _, r in sub.iterrows()]))
+
+stack = [a for _, a in results if a is not None]
+comp = np.nanmedian(np.stack(stack), axis=0)      # 沿“景”这一维取中值，忽略 NaN
+cov = np.isfinite(comp).mean()
+stats = dict(year=year, scenes_used=len(stack), scenes_total=len(sub),
+             coverage=round(float(cov), 4),
+             ndvi_mean=round(float(np.nanmean(comp)), 4),
+             ndvi_p5=round(float(np.nanpercentile(comp, 5)), 4),
+             ndvi_p95=round(float(np.nanpercentile(comp, 95)), 4))</code></pre>
+  <ul>
+    <li><code>ex.map(one_scene, ...)</code> 保序读每景，各自返回 <code>(tag, ndvi | None)</code>；失败的景被过滤掉。</li>
+    <li><code>np.nanmedian(stack, axis=0)</code>：<code>stack</code> 形状 <code>(n, h, w)</code>，第 0 维是景；用 <code>nanmedian</code> 而不是 <code>median</code>，因为一个云像元（NaN）会让 <code>median</code> 直接返回 NaN。</li>
+    <li><b>为什么中值不是均值</b>：均值会被单景残留云影拉偏，中值对异常值稳健；代价是 <b>2 景时中值 = 均值</b>，异常剔不掉（所以 2016/2020 只有 21 景时 water_share 系统性偏高）。</li>
+    <li>写出 GeoTIFF：<code>driver=GTiff, dtype=float32, count=1, width=689, height=797, crs=EPSG:32650, transform=tgt_transform, nodata=NaN, compress=deflate</code>。</li>
+    <li>预览图：<code>cmap="RdYlGn", vmin=-0.2, vmax=0.8</code>，只看“长江和湖是不是暗的、有没有大块黑洞”。</li>
+    <li><code>main()</code> 只有 <code>len(summary) &gt; 1</code> 才写 <code>ndvi_yearly_summary.csv</code>；单跑一年只打印 stats 不写文件。</li>
+  </ul>
+  <p><b>运行方式汇总：</b></p>
+  <pre><code>python src/02_ndvi_composite.py 2020             # 只做一年，用该年全部景
+python src/02_ndvi_composite.py 2020 --top 6     # 该年每 tile 取云量最低 6 景
+python src/02_ndvi_composite.py all --top 4      # 正式口径：9 年，每 tile 4 景（21–24 景/年）
+NDVI_SUFFIX=_t8 python src/02_ndvi_composite.py 2024 --top 8   # 试跑，不覆盖正式 tif</code></pre>
+  <p class="src">注：README 写的耗时是 9 年串行约 2.5 小时；03 聚合约 40 秒；索引检索约 8 分钟。</p>
+
+  <h2 id="p3-agg">7. <code>03_aggregate.py</code>（40 行）与 <code>_geo.py</code>（94 行）：从栅格到 117 行表</h2>
+
+  <h3>7.1 先做坐标纠偏：<code>_geo.py</code> 为什么存在</h3>
+  <p>区界 GeoJSON 来自阿里 DataV，坐标系是 <b>GCJ-02（火星坐标）</b>；Sentinel-2 影像和 EPSG:32650 网格是 <b>WGS-84</b>。在武汉两者相差约 <b>522 m 东 / 266 m 南</b>——相当于 2.6 个 200 m 像元。不转直接裁，每个区边界整体平移半公里，沿江的武昌、汉阳、青山会把长江算进/算出自己的均值，而且<b>不报错</b>。</p>
+  <pre><code>_A = 6378245.0                          # Krasovsky 1940 椭球长半轴
+_EE = 0.00669342162296594323            # 偏心率平方
+def _out_of_china(lon, lat):
+    return not (73.66 &lt; lon &lt; 135.05 and 3.86 &lt; lat &lt; 53.55)
+def gcj02_to_wgs84(lon, lat):
+    ...
+    return lon - dlon, lat - dlat       # GCJ-02 加密是加偏移，反算就是减
+def _walk(coords):                      # 递归处理 GeoJSON 嵌套坐标 [[[lon,lat],...],...]
+    if coords and isinstance(coords[0], (int, float)):
+        return list(gcj02_to_wgs84(coords[0], coords[1]))
+    return [_walk(c) for c in coords]
+def load_districts(path, to_wgs84=True):
+    ...
+    return [{"adcode": int(feat["properties"]["adcode"]),
+             "name": feat["properties"]["name"],
+             "geometry": {"type": geom["type"], "coordinates": coords}}, ...]</code></pre>
+  <ul>
+    <li>没有用第三方坐标库，而是把 GCJ-02 的公开偏移公式直接实现（<code>_transform_lat/_transform_lon</code> 里的三角函数多项式），再用椭球参数把“偏移量”从度换成米。</li>
+    <li><code>__main__</code> 自检：取武汉市府附近点 <code>(114.3055, 30.5928)</code>，打印经纬向偏移（约 500 m）和 13 个区列表——先验证纠偏正确，再做掩膜。</li>
+    <li><b>面试被问“你怎么知道偏了 522m/266m”</b>：就在 <code>python src/_geo.py</code> 的自检输出里；另一个更直接的证据是把区界画到 NDVI 图上，看到整体偏移后才去查坐标系。</li>
+    <li><code>load_districts</code> 之后几何已经是 WGS-84，所以 03 里只需要再做一次 <code>EPSG:4326 → src.crs(32650)</code>。</li>
+  </ul>
+
+  <h3>7.2 <code>03_aggregate.py</code> 全文就是一层年份循环 + 一层区循环</h3>
+  <pre><code>def main():
+    all_rows = []
+    districts = load_districts(BASE / "data/wuhan_districts.geojson")
+    for year in range(2016, 2025):
+        with rasterio.open(OUT / f"ndvi_{year}.tif") as src:
+            masks = []
+            for d in districts:
+                g = transform_geom("EPSG:4326", src.crs, d["geometry"])
+                m = geometry_mask([g], src.shape, src.transform, invert=True)
+                masks.append((d["adcode"], d["name"], m))
+            arr = src.read(1)
+            rows = statistic(masks, arr, year)
+            all_rows.extend(rows)
+            print(f"已处理 {year} 年：{len(rows)} 个区")
+
+    df = pd.DataFrame(all_rows)
+    print("列:", list(df.columns))
+    print("行数:", len(df))
+    print(df.groupby("year")["area_km2"].sum())
+    df.to_csv(OUT / "district_year.csv", index=False, encoding="utf-8-sig")</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>代码</th><th>必须能解释的点</th></tr>
+    <tr><td><code>for year in range(2016, 2025)</code></td><td>13 区 × 9 年 = 117 行；9 张 tif 网格相同（02 统一重投影的结果）</td></tr>
+    <tr><td><code>transform_geom("EPSG:4326", src.crs, d["geometry"])</code></td><td>把 WGS-84 经纬度几何转到 32650 米制坐标；<code>geometry_mask</code> 自己<b>不做重投影</b>，传经纬度不报错，只会给全 False 掩膜 → 全区 NaN</td></tr>
+    <tr><td><code>geometry_mask([g], src.shape, src.transform, invert=True)</code></td><td><b>一次只传一个区的几何</b>（列表里一个元素）；<code>invert=True</code> 表示多边形<b>区内为 True</b>、区外为 False（默认 False 是区外 True）。<code>out_shape</code> 必须是 <code>(height, width)</code> = <code>src.shape</code>，写反会全图或越界</td></tr>
+    <tr><td>每年重建掩膜</td><td>代码把掩膜建在年份循环里；多花不到 2 秒，换来“形状必然匹配”，先写对再写快</td></tr>
+    <tr><td><code>statistic(masks, arr, year)</code></td><td>在 <code>my_tools.py</code>：对每个 <code>(adcode, name, m)</code> 取 <code>v = arr[m][isfinite]</code>；<code>v.size &lt; 100</code> 跳过并打印警告；计算 11 列</td></tr>
+    <tr><td><code>to_csv(..., encoding="utf-8-sig")</code></td><td>带 BOM，Excel 双击中文不乱码</td></tr>
+  </table></div>
+
+  <h3>7.3 那个不报错的“并集掩膜”bug</h3>
+  <div class="warn">
+    <p><b>当时的错法</b>：把 13 个区的几何一次性传进 <code>geometry_mask([g1, g2, ..., g13], ...)</code>，得到的是<b>并集</b>——整张图只区分“武汉市内 / 市外”，<b>一个区都没分开</b>。算出来的格数是 <b>214,544</b> 格，乘 0.04 是 <b>8,582 km²</b>，与武汉实际面积 8,569 几乎一样，<b>看着特别对</b>。</p>
+    <p><b>为什么错</b>：<code>geometry_mask</code> 对传入的所有几何做“是否落在任意一个多边形内”，不是按多边形逐个出掩膜。要按区统计，必须在 Python 层循环，每次只传一个区（现在代码的 <code>for d in districts</code>）。</p>
+    <p><b>怎么发现</b>：它只回答“全市有多少格”，回答不了“每个区多少格”；发现 13 个区所有数字都一样时才回头查。这类错不抛异常，是最难查的一类，面试讲“静默错误”时可以用它。</p>
+  </div>
+
+  <h3>7.4 聚合细节：为什么 <code>area_km2</code> 合计不是 8,569</h3>
+  <p><code>px</code> 是“掩膜内且 NDVI 非 NaN”的有效像元数，<code>area_km2 = px × 0.04</code>；<code>coverage = px / m.sum()</code>（m.sum() 是掩膜内总格数）。所以每年 13 区 <code>area_km2</code> 合计是“实际参与统计的面积”，云洞、条带外、低覆盖区都会让它小于行政区总面积。</p>
+  <div class="scroll"><table class="tight c5">
+    <tr><th>年份</th><th class="n">2016</th><th class="n">2017</th><th class="n">2018</th><th class="n">2019</th><th class="n">2020</th><th class="n">2021</th><th class="n">2022</th><th class="n">2023</th><th class="n">2024</th></tr>
+    <tr><td>有效面积合计 km²</td><td class="n">8459.4</td><td class="n">8487.6</td><td class="n">8520.3</td><td class="n">8571.4</td><td class="n">8568.4</td><td class="n">8519.3</td><td class="n">8581.7</td><td class="n">8522.7</td><td class="n"><b>8212.0</b></td></tr>
+  </table></div>
+  <p>2024 少掉约 357 km²，主要就是武昌/洪山/新洲低覆盖。把 2024 年当正常年份直接和 2023 比首尾，就会把“样本变少”误读成“变秃”。</p>
+
+  <h3>7.5 掩膜出来的真实结果（核对用）</h3>
+  <div class="scroll"><table class="tight c5">
+    <tr><th>区</th><th class="n">2016 px</th><th class="n">2016 掩膜格</th><th class="n">mask×0.04 km²</th><th>说明</th></tr>
+    <tr><td>黄陂区</td><td class="n">56,227</td><td class="n">—</td><td class="n">2,249.1</td><td>TASK-04 的 2016 掩膜表</td></tr>
+    <tr><td>江夏区</td><td class="n">50,343</td><td class="n">—</td><td class="n">2,013.7</td><td>武汉面积前二</td></tr>
+    <tr><td>新洲区</td><td class="n">36,950</td><td class="n">—</td><td class="n">1,478.0</td><td></td></tr>
+    <tr><td>蔡甸区</td><td class="n">27,244</td><td class="n">—</td><td class="n">1,089.8</td><td></td></tr>
+    <tr><td>洪山区</td><td class="n">12,875</td><td class="n">—</td><td class="n">515.0</td><td>洪山比新洲小得多</td></tr>
+    <tr><td>东西湖区</td><td class="n">12,304</td><td class="n">—</td><td class="n">492.2</td><td></td></tr>
+    <tr><td>汉南区</td><td class="n">7,239</td><td class="n">—</td><td class="n">289.6</td><td></td></tr>
+    <tr><td>汉阳区</td><td class="n">2,817</td><td class="n">—</td><td class="n">112.7</td><td></td></tr>
+    <tr><td>武昌区</td><td class="n">2,504</td><td class="n">—</td><td class="n">100.2</td><td>水面（长江、东湖）拉低均值</td></tr>
+    <tr><td>青山区</td><td class="n">2,294</td><td class="n">—</td><td class="n">91.8</td><td>2016 覆盖率 87.23%</td></tr>
+    <tr><td>江岸区</td><td class="n">2,010</td><td class="n">2,013</td><td class="n">80.5</td><td>px 比掩膜少 3 格（NaN），coverage 0.9985；ndvi_mean 0.1851</td></tr>
+    <tr><td>硚口区</td><td class="n">1,011</td><td class="n">1,011</td><td class="n">40.4</td><td>九年 px 恒为 1011、coverage 100%</td></tr>
+    <tr><td>江汉区</td><td class="n">723</td><td class="n">723</td><td class="n">28.9</td><td>最小；<code>v.size &lt; 100</code> 保护现在用不上</td></tr>
+    <tr><td><b>合计</b></td><td class="n"></td><td class="n"></td><td class="n"><b>8,581.9</b></td><td>掩膜理论面积，对上武汉 8,569</td></tr>
+  </table></div>
+  <p class="src">2016 年有效面积合计 8,459.4 km²，比掩膜理论 8,581.9 少约 122 km²（青山区覆盖率 87.23% 等）。数值来自 TASK-04 §4 与 CSV 实算。</p>
+
+  <h2 id="p3-plot">8. <code>04_plot_summary.py</code>（116 行）：结论图怎么读</h2>
+  <ul>
+    <li>只读 <code>out/district_year.csv</code>，不碰原始影像；<code>pivot(index="district", columns="year", values="ndvi_mean")</code> 得到 13×9 矩阵；按各区平均 <code>area_km2</code> 降序排（大区在上）。</li>
+    <li><code>UNRELIABLE_YEAR = 2024</code>；<code>end_year = UNRELIABLE_YEAR - 1 = 2023</code>；<code>delta = mat[2023] - mat[2016]</code> 升序排列画横向条形图。</li>
+    <li>左图 2024 年那一列加<b>紫色虚线框</b>并标 <code>2024*</code>；右图用灰色带 <code>axvspan(-0.02, 0.02)</code> 表示 ±0.02 内不解释；图脚注写明 2024 武昌/洪山/新洲覆盖率 78.7%/83.3%/90.4%。</li>
+    <li>颜色：正值为 <code>#2166ac</code>（蓝）、负值为 <code>#b2182b</code>（红）。<b>这是科研图配色，不是 A 股红涨绿跌</b>，别在面试里说“红的是涨”。</li>
+    <li>标题定调：“<b>中心城区显著变绿，全市无单调趋势</b>”——不要改口成“武汉总体在变绿”。</li>
+    <li>末尾额外打印江汉、硚口、汉阳、江岸四区的 2016→2023 变化（TASK-04 里这四区 +0.043~+0.081 是最稳的结论）。</li>
+  </ul>
+
+  <h2 id="p3-bugs">9. 全项目“坑与证据”总表（按面试价值排序）</h2>
+  <div class="scroll"><table class="tight c5">
+    <tr><th>#</th><th>坎 / 坑</th><th>现象</th><th>根因</th><th>处理</th><th>证据</th></tr>
+    <tr><td>1</td><td><b>BOA offset 基准变更</b></td><td>2022–2024 全市均值凭空掉到 0.33 左右，水体 NDVI 变正</td><td>2022-01-25 起 processing baseline 04.00，DN 整体 +1000</td><td>索引加 <code>boa_offset</code>；<code>02</code> 先判 0 再减 offset 再算 NDVI；重跑 2022–2024</td><td>2022 0.326→0.503；东湖 9 年全负、p2 −0.23~−0.40</td></tr>
+    <tr><td>2</td><td><b>不能整景下载</b></td><td>603 景整景约 600 GB，下载几十小时</td><td>单景近 1 GB、B04 240 MB；只要武汉窗口</td><td>SAS 签名 + COG HTTP Range 只读窗口；原始 href 存表、读时现签</td><td>读窗单景 15–32 s 级；索引 8 分钟</td></tr>
+    <tr><td>3</td><td><b>GDAL 并发崩溃</b></td><td>跑 20 景以上进程直接消失，退出码 <code>0xC0000374</code>，无 traceback</td><td>Windows 下 GDAL 内部线程池 + Python ThreadPool 叠加导致 heap corruption</td><td><code>GDAL_NUM_THREADS=1</code>，<code>WORKERS</code> 默认 1，固定串行</td><td>崩溃无 Python 报错；串行 21 分钟/年，比跑一半崩了划算</td></tr>
+    <tr><td>4</td><td><b>GCJ-02 区界偏移</b></td><td>13 个区整体偏东约 522 m、偏南约 266 m</td><td>DataV GeoJSON 是 GCJ-02，影像是 WGS-84</td><td><code>_geo.py</code> 逐点反算成 WGS-84，再 <code>transform_geom</code> 到 32650</td><td><code>python src/_geo.py</code> 自检；画图可见整体偏移</td></tr>
+    <tr><td>5</td><td><b>并集掩膜（自己造的静默错）</b></td><td>13 个区格数相同，合计 214,544 格 = 8,582 km²，看着正确</td><td><code>geometry_mask</code> 一次传入 13 个多边形得到并集，没分区</td><td>每个区单独 <code>geometry_mask([g], ...)</code> 并在循环里建掩膜</td><td>发现所有区输出一样才回头查</td></tr>
+    <tr><td>6</td><td><b>SCL 去云 / 顺序</b></td><td>云影残留会压低 NDVI；反过来减 1000 会删掉水面</td><td>整景云量不代表窗口；DN=0 是 nodata</td><td>景级 &lt;20% + 像元级 SCL 剔 7 类；先判 0 再减</td><td>BAD_SCL = [0,1,3,8,9,10,11]</td></tr>
+    <tr><td>7</td><td><b>uint16 下溢</b></td><td>水面 NDVI 变成 0.99</td><td><code>nir - red</code> 在 uint16 上，水面 red&gt;nir 回绕成 65535 量级</td><td>读出第一件事 <code>.astype("float32")</code>（两个数组都转）</td><td>TASK-03 二级报错表</td></tr>
+    <tr><td>8</td><td><b>窗口超出单景范围</b></td><td>“读成功”但只剩一条细带</td><td><code>from_bounds</code> 不裁剪，rasterio 静默返回相交部分</td><td>显式算 c0/r0/c1/r1 并检查；<code>covered&lt;0.9</code> 告警；正式 02 统一重投影</td><td><code>read_window</code> / <code>_read_once</code></td></tr>
+    <tr><td>9</td><td><b>经纬度框直接丢 <code>from_bounds</code></b></td><td><code>zero-size array to reduction</code> 或读 0 像元</td><td>框单位度、影像单位米</td><td>先 <code>transform_bounds("EPSG:4326", src.crs, ...)</code> 再 <code>from_bounds</code></td><td>00_minimal_demo 注释、TASK-01 §5.3</td></tr>
+    <tr><td>10</td><td><b>签名不转义 / 存表</b></td><td>400；或第二天全 403</td><td>href 带 <code>?&amp;</code>；SAS 约 1 小时过期</td><td><code>quote(href, safe="")</code>；表里只存原始 href</td><td>00c / 01 / 02</td></tr>
+    <tr><td>11</td><td><b>2015 年 0 景</b></td><td>“十年数据”其实只有九年</td><td>Sentinel-2A 2015-06 才发射，实测 2015 夏季云量&lt;20% 为 0</td><td>时间范围定 2016–2024</td><td>TASK-01 §5.1</td></tr>
+    <tr><td>12</td><td><b>未剔 NaN 算均值</b></td><td>整个区均值变 NaN，静默写进 CSV</td><td><code>np.mean([0.4, 0.5, nan]) = nan</code></td><td><code>v = arr[mask]</code> 后 <code>v[np.isfinite(v)]</code>；<code>v.size &lt; 100</code> 跳过并告警</td><td><code>my_tools.one_district</code></td></tr>
+    <tr><td>13</td><td><b>中值退化</b></td><td>2016/2020 只有 21 景，water_share 偏高</td><td>每 tile 不足 4 景时 <code>nanmedian</code> 退化为均值，云影剔不掉</td><td>不硬改结果，在局限里写明；2016 与 2017 差 0.022 等不解释为真实变化</td><td>8 年 water_share 与景数 r = −0.754</td></tr>
+    <tr><td>14</td><td><b>三种全市均值</b></td><td>2016 年能算出 0.3300 / 0.4672 / 0.5050，差 0.14</td><td>等权被小区拽低；bbox 含 59% 市界外</td><td>只用面积加权 0.4672；写结论先声明口径</td><td>TASK-04 §9.5</td></tr>
+    <tr><td>15</td><td><b>water_share 窄水体失效</b></td><td>硚口 9 年 px 恒 1011，水面像元 0→18 格跳，2022/2023 为 0</td><td>汉江宽 150–200 m 不足一个 200 m 格，水陆混合像元跨 0.05 阈值</td><td>只做区内横向排序，不当水面面积</td><td>TASK-04 §9.3</td></tr>
+    <tr><td>16</td><td><b>2024 低覆盖</b></td><td>武昌 78.67% / 洪山 83.35% / 新洲 90.37%，武昌 water_share 0.3543 异常跳 7 个点</td><td>成像条带（30.58–30.62°N 只有 T50RKU 覆盖）与云掩膜导致出洞</td><td>标出覆盖率、不进趋势判断；趋势只用 2016→2023；其余 10 区 2024 照用</td><td>04_plot_summary.py；TASK-04 §9.2/9.6</td></tr>
+    <tr><td>17</td><td><b>SCL 降采样错配</b></td><td>形状不匹配（报错）</td><td>SCL 原生 20 m，<code>down</code> 也填 2 会变 40 m（面积为别人 1/4）</td><td>B04/B08 <code>down=2</code>；SCL <code>down=1</code>；正式 02 各自按 <code>src.res</code> 算</td><td>TASK-05 §3</td></tr>
+    <tr><td>18</td><td><b>9 月以后 / 跨季节</b></td><td>物候混进年际</td><td>武汉夏季植被信号最强，跨季不可比</td><td>固定每年 6-01 ~ 9-30</td><td>01_scene_index.py L44</td></tr>
+  </table></div>
+
+  <h3>9.1 三种检出的“对”：不是均值好看了，是物理约束</h3>
+  <ol>
+    <li><b>东湖中心水体九年 NDVI 必须为负</b>：修 BOA 前 2022 年东湖变正 → 一定是口径错；修后 9 年全部 −0.006 ~ −0.102，物理上说得通。</li>
+    <li><b>p2 稳定在 −0.23 ~ −0.40</b>：水体（最暗端）分位不随年份漂移；修前 2022 年 p5 是 0.004，一眼异常。</li>
+    <li><b>独立重算零差异</b>：2016/2022/2024 × 13 区 = 39 组，<code>px / ndvi_mean / p10 / water_share / area_km2 / coverage</code> 六项逐位一致。</li>
+    <li><b>面积对上</b>：13 区掩膜面积合计 8,581.9 km²，武汉实际 8,569 km²；有效面积 8,459–8,582（2024 除外）。</li>
+  </ol>
+
+  <h2 id="p3-qa">10. 高频追问（先自己答，再点开）</h2>
+
+  <details class="q"><summary>既然检索到 603 景，最后每年只合成 21–24 景，那 603 是干嘛的？</summary><div class="a">603 是 9 年检索索引（含全部 tile、全部候选景）。索引本身不是输入，选景才是：每年按 6 个 tile 分组，每组按整景云量升序取前 4 景，所以年合成 21–24 景，2016–2023 共 168–192 景参与合成（2024 另有 21–24 景）。603 是“可选的池子”，不是“实际用的量”。</div></details>
+
+  <details class="q"><summary>2015 年为什么没有？时间范围为什么不是十年？</summary><div class="a">实测扫过 2015–2024 每年 6–9 月、云量 &lt;20% 的景数，2015 年为 <b>0</b>（Sentinel-2A 2015 年 6 月才发射）。所以定 2016–2024，9 年。这是查出来的，不是猜的。</div></details>
+
+  <details class="q"><summary>为什么要用 SAS 签名？为什么不能把签名后的地址存进表？</summary><div class="a">原始 <code>href</code> 直接 open 会 403；SAS 端点返回带 <code>sig</code>/<code>se</code> 的临时地址，约 1 小时过期。存进表第二天全失效，所以索引表只存原始 href，读的时候现签。签名前必须 <code>urlencode</code>（<code>quote(href, safe="")</code>），否则地址里的 <code>?</code>/<code>&amp;</code> 会被服务端当参数，400。</div></details>
+
+  <details class="q"><summary>“COG Range 读窗”具体怎么做的？读窗里为什么还要 transform_bounds 和裁剪？</summary><div class="a"><code>rasterio.open(signed_url)</code> 打开远程 COG；<code>transform_bounds("EPSG:4326", src.crs, *bbox)</code> 把经纬度框转到影像自己的 UTM；<code>from_bounds(*utm, src.transform)</code> 算行列窗口；再和单景范围 <code>[0,width]×[0,height]</code> 求交集并检查空窗口（不裁会静默返回细带）；最后 <code>src.read(1, window=win, out_shape=(out_h,out_w))</code>。GDAL 底层走 HTTP Range，只请求窗口对应的 COG 分块。</div></details>
+
+  <details class="q"><summary>为什么用 200 m，不直接用 10 m 或 20 m？</summary><div class="a">统计目标是“区级年均值”，不是像素级分类。实测同一窗口读窗：10 m 31.8 s、20 m 17.2 s、100 m 15.4 s、200 m 18.5 s——<b>时间差约 1.7 倍，瓶颈是每景固定的签名和头信息开销，不是像素数</b>；200 m 让后续重投影、中值合成的内存和数据量降两个数量级，精度损失对区级均值可忽略（10 m vs 20 m 单景 NDVI 均值只差 0.002 的降采样验证也做过）。</div></details>
+
+  <details class="q"><summary>10 m 读窗怎么会有 31.8 s、200 m 18.5 s 这种“不单调”？</summary><div class="a">因为每次请求主要花在签名、连接、读 COG 头信息和分块定位；降采样后像素数少了，但固定开销不变。所以不是“分辨率越低越快”的线性关系，200 m 的好处主要在后续环节（重投影、合成、内存），不在单景网络耗时。</div></details>
+
+  <details class="q"><summary>为什么用 SCL 去云？剔哪些类？为什么不把 SCL 用双线性重采样？</summary><div class="a">SCL 是 20 m 的场景分类层，7 类坏像元 <code>[0,1,3,8,9,10,11]</code>（nodata、饱和、云影、中/高概率云、卷云、雪）；保留 2/4/5/6/7。SCL 是<b>类别标签</b>，重采样必须 <code>nearest</code>；用双线性会插出 2.5 这种不存在的类别并污染 <code>isin</code>。B04/B08 是连续反射率，用 bilinear。</div></details>
+
+  <details class="q"><summary>2022 年 BOA offset 是怎么回事？不修会怎样？顺序为什么不能反？</summary><div class="a">ESA 2022-01-25 起启用 processing baseline 04.00，L2A 的 DN 整体 +1000（为避开负反射率）。不修时 2022–2024 全市均值掉到 0.326 / 0.362 / 0.344，水面从负值被抬到 0 附近。顺序：先认 <code>DN==0</code> 是 nodata（不是反射率 0），减 offset，再把 ≤0 置 NaN，最后算 NDVI；反过来先减 1000 会把 0 变成 −1000 的“假值”。修正后 2022 0.503 / 2023 0.551 / 2024 0.522。</div></details>
+
+  <details class="q"><summary>“修好了”有什么证据？凭什么说不是均值碰巧好看？</summary><div class="a">看物理约束：① 东湖中心 9 年 NDVI 全部为负（−0.006~−0.102），修前 2022 变正；② 第 2 百分位 9 年稳定在 −0.23~−0.40；③ 修正后 2022–2024 三年回到前六年 0.47–0.55 的量级。做数据验证先问“这个指标物理上该是什么样”，再问“它变了多少”。</div></details>
+
+  <details class="q"><summary>每年每 tile 取 4 景，为什么不是 8 景？8 景不是中值更稳吗？</summary><div class="a">4 景已能让中值剔掉单景异常（≥3 景才有剔除能力）；8 景代价翻倍、边际收益很小。2022 年 122 景是特例，按 tile 分层后每 tile 也只取前 4，避免某些 tile 一景不剩。曾用 <code>--top 8</code> + <code>NDVI_SUFFIX=_t8</code> 试补 2024，没覆盖正式文件。</div></details>
+
+  <details class="q"><summary>为什么用 <code>nanmedian</code> 不用 <code>median</code>？为什么 2 景不行？</summary><div class="a"><code>median</code> 遇到任一 NaN 会传播 NaN，一景里的一个云像元就能让整个像素变 NaN；<code>nanmedian</code> 只对有效值排序。两景时中值等于两者平均（没有第三个值可选），云影无法剔除；所以每 tile 至少凑 4 景（不足时年总景数 21–22，成为局限的一部分）。</div></details>
+
+  <details class="q"><summary>GDAL 崩溃是什么现象？为什么最后选串行？</summary><div class="a">Windows 上：跑 20 景以上、4 路 <code>ThreadPoolExecutor</code> 叠加 GDAL 内部线程池，进程直接消失、退出码 <code>0xC0000374</code>（heap corruption）、日志停在半截、没有任何 Python traceback。解法：<code>GDAL_NUM_THREADS=1</code>，只保留 Python 一层并发；最后 <code>WORKERS</code> 默认 1 串行，9 年 2.5 小时，比起跑一半崩了重来划算。</div></details>
+
+  <details class="q"><summary>为什么统一到 EPSG:32650？武汉跨两个 UTM 带怎么办？</summary><div class="a">武汉西边蔡甸/汉南在 49N（32649），主城和东边在 50N（32650）；不统一直接拼会错位几百米。02 的 <code>_read_once</code> 对每一景先转到<b>它自己的</b> CRS 算窗口，再统一 <code>reproject</code> 到 32650 的 689×797 / 200 m 网格；9 张 tif 网格完全一致，后面才能逐区逐像素对齐。</div></details>
+
+  <details class="q"><summary>区界坐标系出了什么问题？怎么发现的？<code>transform_geom</code> 和 <code>_geo.py</code> 是什么关系？</summary><div class="a">阿里 DataV GeoJSON 是 GCJ-02，影像是 WGS-84，武汉差约东 522 m、南 266 m，程序不报错只是全错位。<code>_geo.py</code> 先把每个点 GCJ-02→WGS-84（Krasovsky 椭球+三角函数偏移公式），<code>load_districts</code> 返回 WGS-84 几何；03 里再做一次 <code>transform_geom("EPSG:4326", src.crs, geometry)</code> 从经纬度到 32650。两步不能省：<code>geometry_mask</code> 自己不做任何重投影。发现方式：<code>_geo.py</code> 自检 + 把区界叠到 NDVI 图上看偏移。</div></details>
+
+  <details class="q"><summary><code>geometry_mask</code> 的 <code>invert</code> 是什么？当初哪里用错了？</summary><div class="a">默认 <code>invert=False</code> 是“多边形外部为 True”；要区内为 True，必须 <code>invert=True</code>。另外 <code>geometry_mask</code> 一次收多个多边形会做<b>并集</b>，当初把 13 个区一起传，得到全市一张掩膜，13 个区数字一样、合计 214,544 格 = 8,582 km²，看起来特别对；正确做法是每个区单独传 <code>[g]</code>。</div></details>
+
+  <details class="q"><summary>117 行 11 列，一行是什么？11 列分别是什么？为什么有 <code>px</code> 又有 <code>area_km2</code>？</summary><div class="a">一行 = 一个区的一年；13×9=117。列顺序按 CSV：<code>adcode, district, year, ndvi_p10, ndvi_p50, ndvi_p90, px, area_km2, ndvi_mean, water_share, coverage</code>。<code>px</code> 是有效像元数；<code>area_km2 = px×0.04</code> 是参与统计的有效面积，不是行政区面积，所以每年合计只有 8,459–8,582（2024 是 8,212）。</div></details>
+
+  <details class="q"><summary><code>coverage</code> 怎么算？为什么要单独留一列？</summary><div class="a"><code>coverage = px / m.sum()</code>，即有效像元数 ÷ 掩膜内总格数。它告诉你“这个区这一年有多少比例真的被观测到”。没有它，你会拿 78.7% 覆盖率的 2024 武昌均值和 100% 的年份比趋势，得出假结论。低覆盖的格子只做参考，不进趋势判断。</div></details>
+
+  <details class="q"><summary>2024 年到底发生了什么？为什么不能说“2024 年删掉”？</summary><div class="a">2024 年只有武昌 78.67%、洪山 83.35%、新洲 90.37% 覆盖率低（2016 青山 87.23% 也低）；成因是 30.58–30.62°N 那条带只有 T50RKU 覆盖，某年选中景在那一带 DN=0，再被云掩膜剔一遍就出洞。处理：这 3 个区 2024 不进趋势（2016→2023 做首尾），其余 10 区 2024 照用；不是整年丢弃。武昌 2024 water_share 0.3543 异常跳（前八年 0.263–0.287）说明是样本构成变了。</div></details>
+
+  <details class="q"><summary><code>water_share</code> 是什么？为什么说它不可靠？</summary><div class="a">定义是 <code>(NDVI &lt; 0.05)</code> 的像元比例，混了宽水面、窄水体、云影残留、裸土河滩。硚口区九年 <code>px=1011</code> 一格没少，水面像元在 0–18 格之间跳，2022/2023 为 0（汉江不可能连干两年）——汉江硚口段宽 150–200 m，不到一个 200 m 格，水陆混合像元的 NDVI 随水位跨 0.05 阈值。所以只能区内横向排序，不是水面面积；宽水体（长江、东湖）相对可信。</div></details>
+
+  <details class="q"><summary>为什么 2016 年有 21 景、2017 年 22 景，不是每年都 24？</summary><div class="a">6 个 tile 各自按云量取前 4 景最多 24 景；有的 tile 当年符合条件的景不足 4 景，就只剩 3 景或更少，所以年总景数落在 21–24。2016、2020 都是 21 景，中值退化更明显，water_share 偏高（8 年 r=−0.754）；因此跨年差异小于 0.03 不解释。</div></details>
+
+  <details class="q"><summary>三个“全市均值”为什么差 0.14？哪个对？</summary><div class="a">2016 年：13 区等权 <code>df.ndvi_mean.mean()</code> = 0.3300（错：江汉 28.9 km² 和黄陂 2,249 km² 同权，被城区拽低 0.137）；面积加权 <code>Σ(mean×area)/Σarea</code> = <b>0.4672</b>（唯一正确的“武汉市均值”）；bbox 全图像元均值 0.5050（错：bbox 约 20,940 km²，武汉只占 41%，剩下 59% 是周边农田山林，抬高约 0.04）。</div></details>
+
+  <details class="q"><summary>结论到底怎么讲？+0.085 和 +0.052 是什么？为什么城市比远城涨得多？</summary><div class="a">2016→2023：中心城区 7 区平均 +0.085，远城区 6 区平均 +0.052（1.6 倍）；江岸最高 +0.123，新洲唯一负 −0.018。涨幅与基期绿度反向（基期最低的江岸涨最多，最高的新洲为负），可能符合“中心补绿化、远郊饱和”，也可能是高绿度区 NDVI 饱和效应，<b>数据区分不了两种机制，只讲幅度不讲原因</b>。全市总量无单调趋势（2019 谷底 0.441，2023 峰值 0.517），年际 ±0.03 与年度不确定性同量级。</div></details>
+
+  <details class="q"><summary>为什么不能下“武汉总体变绿了”的结论？</summary><div class="a">全市面积加权序列 2016 .467 → 2019 .441 → 2023 .517 → 2024 .483，是非单调的；2023 峰值也可能含生态/口径因素。站得住的只有“中心城区七个区九年全部变绿，平均 +0.085，涨幅系统性高于远城区 +0.052”，以及“全市无单调趋势”。</div></details>
+
+  <details class="q"><summary>为什么 200 m 网格的 NDVI 还要说“未做地形校正与大气再处理”？</summary><div class="a">用的是 L2A 已做大气校正的产品，但没有额外再做大气再处理，也没有做地形辐射校正（武汉东部/北部的低山丘陵会有阴影影响）。200 m 也不能消除坡向差异；这些写进局限，不假装是“标准地表反射率产品”。</div></details>
+
+  <details class="q"><summary>怎么证明 <code>district_year.csv</code> 不是算错了？</summary><div class="a">四重检查：① 行数 117、每年 13 区；② 13 区面积合计 8,459–8,582 km²（对上 8,569）；③ 2016/2022/2024 共 39 组独立重算 6 个字段零差异；④ 江岸 2016 均值 ≈0.185、东湖水体为负等物理/外部核对。</div></details>
+
+  <details class="q"><summary>为什么不直接用 GEE？为什么不用现成库？</summary><div class="a">GEE 更省事，但我想把“签名 → COG 分块读 → 坐标变换 → 重投影 → 中值合成 → 掩膜聚合”整条链路自己走一遍；这正是数据工程岗要证明的部分。现成库只负责单个算子（rasterio/numpy），管道是我搭的。</div></details>
+
+  <details class="q"><summary>这个项目里你写的代码是哪一部分？哪些不是？</summary><div class="a">按任务书与开发记录：<code>00b</code> 检索、<code>00c</code> 签名、<code>00d</code> 读窗、<code>01e</code> 两景合成、<code>01_scene_index</code> 索引、<code>03_aggregate</code> 聚合是我逐段写通的；<code>my_tools.py</code>、<code>_geo.py</code> 是工具模块；<code>02_ndvi_composite.py</code> 的 296 行正式合成脚本里有协作调试（GDAL 崩溃）时写进去的部分，不是全部我独立完成。每一步为什么这么算我能讲清楚。</div></details>
+
+  <details class="q"><summary>读窗为什么用 <code>down=2</code>？为什么 200 m 还要读 10 m 波段？</summary><div class="a"><code>down=2</code> 是练手脚本里把 10 m 降到 20 m，验证“降采样不改变均值”；正式 02 则在读 <code>out_shape</code> 时直接按目标 200 m 算输出尺寸（<code>win.width×src.res[0]/RES</code>），读的仍是 10 m 波段的 COG，但通过金字塔只取所需层级。</div></details>
+
+  <details class="q"><summary>如果现在让你改，最想改哪三件事？</summary><div class="a">① 把 <code>02</code> 的复现命令补成 <code>--top 4</code>，并让 <code>ndvi_yearly_summary.csv</code> 随结果一起入库，保证命令和口径一致；② 把区界换成更权威的 WGS-84 行政区划，减少自实现 GCJ-02 反算的假设；③ 把每 tile 景数不足 4 的年份（2016/2020）在表里加一列 <code>scenes_used</code>，让 low-confidence 年份不只靠 water_share 推断。这些是工程改进，不是重做项目。</div></details>
+
+  <div class="no">
+    <b>项目三禁区（一条都别说）</b>
+    <ul>
+      <li>“总体在变绿” → 必须是“中心城区在变绿，全市无单调趋势”。</li>
+      <li>“603 景全部参与合成” → 603 是索引，每年合成 21–24 景。</li>
+      <li>“Sentinel-2A 影像” → 是 Sentinel-2 双星（2A 323 / 2B 280）；合作项目可用“Sentinel-2”。</li>
+      <li>“2023 年改的基准” → 2022-01-25；baseline 04.00。</li>
+      <li>“13 个区 2024 年都不能用 / 2024 删掉了” → 只有武昌/洪山/新洲，且是标出覆盖率、不进趋势。</li>
+      <li>“water_share 是水面面积” → 是 NDVI &lt; 0.05 的像元占比，窄水体不可靠。</li>
+      <li>“脚本全部是我独立写的” → 按 §1 的分工边界说。</li>
+    </ul>
+  </div>
+</section>
+<!-- ================= 项目二 零售数仓 ================= -->
+<section class="tab" id="p2">
+  <h2>项目二 · 英国在线零售订单数仓（MySQL 8.0）</h2>
+  <div class="lead">
+    一句话定位：<b>把 54 万行脏交易流水建成 ODS / DWD / DIM 三层可重跑数仓，并在没有品类字段的数据上自建品类映射、留存矩阵与 RFM</b>。这个项目最值钱的不是窗口函数，而是<b>每一步判断都有数据支撑</b>——因为绝大多数错误不会报错。
+  </div>
+
+  <div class="toc">
+    <b>本页内容（SQL 级）</b>
+    <a href="#p2-map">1 全局地图</a>
+    <a href="#p2-01">2 01 ODS 灌数</a>
+    <a href="#p2-02">3 02 DWD 去重与三分类</a>
+    <a href="#p2-03">4 03 商品维表</a>
+    <a href="#p2-04">5 04/05 品类码表与回填</a>
+    <a href="#p2-06">6 06 月度 Top5</a>
+    <a href="#p2-07">7 07 留存与 RFM</a>
+    <a href="#p2-qa">8 追问与禁区</a>
+  </div>
+
+  <h2 id="p2-map">1. 全局地图：七条 SQL 的依赖顺序</h2>
+  <pre><code>原始 xlsx ──profile_retail.py──▶ data/retail_2010_2011.csv（541,910 行）
+   │
+   ├─ 01-ods-load.sql          ods_retail          541,910 行   原始贴源，不加工
+   ├─ 02-dwd-item.sql          dwd_retail          536,642 行   去重 + 派生 + order_type
+   ├─ 03-dim-product.sql       dim_product           3,958 行   一码一行，商品众数名 + is_product
+   ├─ 04-dim-category-rule.sql dim_category_rule        65 条   关键词 → 品类规则码表
+   ├─ 05-dim-category.sql      （update）                        回填 dim_product.category
+   ├─ 06-monthly-top5.sql      ADS 结果              65 行       13 月 × 5 品类
+   └─ 07-customer-retention.sql ADS 结果              宽表/分层/cohort/矩阵/RFM（一条 WITH 五段）</code></pre>
+  <div class="scroll"><table class="tight c5">
+    <tr><th>层</th><th>表 / 产物</th><th>粒度（一行 =）</th><th class="n">行数</th><th>主键</th><th>索引</th></tr>
+    <tr><td>ODS</td><td><code>ods_retail</code></td><td>一条原始交易记录</td><td class="n">541,910</td><td>无（原表就没有）</td><td>无</td></tr>
+    <tr><td>DWD</td><td><code>dwd_retail</code></td><td>一个订单的一条商品记录（已去重）</td><td class="n">536,642</td><td><b>不设</b></td><td><code>(dt,order_type,stock_code)</code>、<code>(invoice)</code>、<code>(customer_id)</code></td></tr>
+    <tr><td>DIM</td><td><code>dim_product</code></td><td>一个 <code>stock_code</code></td><td class="n">3,958</td><td><code>stock_code</code></td><td>—</td></tr>
+    <tr><td>DIM</td><td><code>dim_category_rule</code></td><td>一条品类匹配规则</td><td class="n">65</td><td><code>keyword</code></td><td>—</td></tr>
+    <tr><td>ADS</td><td><code>06-monthly-top5</code> 查询</td><td>一个月份 × 一个品类（仅 Top5）</td><td class="n">65</td><td>—</td><td>—</td></tr>
+    <tr><td>ADS</td><td><code>07</code> 五段查询</td><td>客户 / 箱 / cohort 月 / cohort 行 / 客户 RFM</td><td class="n">—</td><td>—</td><td>—</td></tr>
+  </table></div>
+
+  <h2 id="p2-01">2. <code>01-ods-load.sql</code>（39 行）：原样贴源 + 两道空值处理</h2>
+  <pre><code>drop table if exists ods_retail;
+create table if not exists ods_retail(
+    invoice varchar(16) not null COMMENT '发票号',
+    stock_code varchar(32) not null COMMENT '商品编码',
+    description varchar(128) null COMMENT '商品描述',
+    quantity int not null COMMENT '数量',
+    invoice_date DATETIME not null COMMENT '日期时间',
+    price decimal(12,4) not null COMMENT '价格',
+    customer_id bigint null COMMENT '顾客id',
+    country varchar(64) not null COMMENT '国家属地'
+)engine=InnoDB default charset=utf8mb4 comment='用户购物事件流水';</code></pre>
+  <pre><code>load data local infile 'D:/Develop/data-job/projects/project2-orders/data/retail_2010_2011.csv'
+into table ods_retail
+character set utf8mb4
+fields terminated by ','
+       optionally enclosed by '"'
+lines terminated by '\r\n'
+ignore 1 lines
+(invoice, stock_code, @description, quantity, invoice_date, price, @customer_id, country)
+set description = nullif(@description, ''),
+    customer_id = cast(nullif(@customer_id, '') as decimal(20,0));</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>设计 / 语句</th><th>为什么</th></tr>
+    <tr><td>ODS 不设主键、不去重、不改字段名</td><td>贴源层只负责“原样搬运”；加工在 DWD 做，重跑可从 ODS 复现</td></tr>
+    <tr><td><code>customer_id bigint null</code></td><td>实测 135,080 行（24.93%）客户 ID 为空，写 <code>NOT NULL</code> 灌不进去</td></tr>
+    <tr><td><code>quantity int</code></td><td>数量有负（退货/盘亏共 10,624 行），不能用 <code>UNSIGNED</code></td></tr>
+    <tr><td><code>price decimal(12,4)</code></td><td>有 4 行单价恰为 <b>0.001</b>，两位小数会归零（不报错、钱没了）；金额绝不用 FLOAT/DOUBLE，浮点误差会在 SUM 里累积</td></tr>
+    <tr><td><code>description varchar(128) null</code></td><td>1,454 行为空；最长约 36 字符；原设计 <code>VARCHAR(16)</code> 会砍掉 95.81% 的描述内容</td></tr>
+    <tr><td><code>optionally enclosed by '"'</code></td><td>4,796 行描述含逗号，不加引号解析会列错位</td></tr>
+    <tr><td><code>lines terminated by '\r\n'</code></td><td>Windows CSV 换行；Linux 导出的文件可能是 <code>\n</code></td></tr>
+    <tr><td>用户变量 <code>@description</code> / <code>@customer_id</code></td><td>CSV 里的空值是空字符串 <code>''</code>，MySQL 会把 <code>''</code> 当字符串或 0 插入，不是 NULL；所以先读进变量，再 <code>nullif(x,'')</code> 置 NULL</td></tr>
+    <tr><td><code>cast(nullif(@customer_id,'') as decimal(20,0))</code></td><td>pandas 导出的客户 ID 形如 <code>17850.0</code>，先转 decimal 再进 bigint，避免小数</td></tr>
+    <tr><td>结尾 <code>select count(*) ... ; show warnings;</code></td><td>对账第一关：灌入行数必须是 541,910；<code>show warnings</code> 看有没有截断/类型问题</td></tr>
+  </table></div>
+  <div class="warn"><b>运行前置（报错 3948 的原因）</b>：<code>LOAD DATA LOCAL INFILE</code> 有两道独立开关：服务端 <code>my.ini</code> 的 <code>local-infile=1</code>，客户端 JDBC URL 加 <code>?allowLoadLocalInfile=true</code>。缺一个都报 3948；Connector/J 8.0.17 起客户端默认 false（防恶意服务器偷读本地文件）。</div>
+
+  <h2 id="p2-02">3. <code>02-dwd-item.sql</code>（54 行）：去重、派生、三分类、对账</h2>
+  <h3>3.1 表结构与索引</h3>
+  <pre><code>create table if not exists dwd_retail(
+    invoice varchar(16) not null COMMENT '发票号,C开头是取消',
+    stock_code varchar(32) not null COMMENT '商品编码',
+    description varchar(128) null COMMENT '商品描述',
+    quantity int not null COMMENT '数量,可为负,负数表示退货或者调货',
+    invoice_time DATETIME not null COMMENT '日期时间',
+    dt DATE not null COMMENT '分区日期',
+    price decimal(12,4) not null COMMENT '单价',
+    amount decimal(14,4) not null COMMENT 'quantity * price,派生列',
+    customer_id bigint null COMMENT '顾客id,匿名订单为null',
+    country varchar(64) not null COMMENT '国家属地',
+    order_type varchar(10) not null COMMENT 'sale / cancel / adjust',
+    is_anonymous TINYINT NOT NULL COMMENT '1=无客户id',
+    KEY idx_dt_stock (dt,order_type,stock_code),
+    KEY idx_invoice (invoice),
+    KEY idx_customer (customer_id)
+)engine=InnoDB ...;</code></pre>
+  <ul>
+    <li><b>为什么保留 <code>invoice_time</code> 又加 <code>dt</code></b>：<code>dt</code> 是 DATE 分区/聚合用，<code>invoice_time</code> 保留时分秒不丢信息。</li>
+    <li><b>为什么加 <code>amount</code></b>：派生列统一 <code>quantity*price</code>，后续所有金额都从它来，对账时 <code>amount &lt;&gt; quantity*price</code> 行数必须为 0。</li>
+    <li><b>三个索引各服务一类查询</b>：<code>(dt,order_type,stock_code)</code> 月度品类聚合；<code>(invoice)</code> 按订单查；<code>(customer_id)</code> 按客户查。DWD 不设主键，但索引照建。</li>
+    <li><b>为什么 DWD 不设主键</b>：事实表一行没有天然唯一标识（同一发票多条商品行、同一商品多张发票），自增 id 只是贴标签；曾想用 <code>(invoice, stock_code, quantity, price)</code> 组合，实测去重后仍有 3 组冲突——主键是数据事实，不是愿望。DIM 一码一行，<code>stock_code</code> 才适合做主键。</li>
+  </ul>
+
+  <h3>3.2 插入逻辑：对八列整行去重 + CASE 三分类</h3>
+  <pre><code>insert into dwd_retail(...)
+select invoice, stock_code, description, quantity, invoice_date, DATE(invoice_date),
+       price, quantity * price, customer_id, country,
+       case when invoice like 'C%'  then 'cancel'
+            when invoice like 'A%'  then 'adjust'          -- 坏账冲销
+            when quantity &lt; 0 and price = 0 then 'adjust'  -- 报损、盘亏
+            else 'sale' end,
+       case when customer_id is null then 1 else 0 end
+from (
+    select distinct invoice, stock_code, description, quantity,
+                    invoice_date, price, customer_id, country
+    from ods_retail
+) d;</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>点</th><th>必须说清</th></tr>
+    <tr><td>去重粒度</td><td><code>select distinct</code> 八列全列。八列完全相同的重复行 <b>5,268</b> 行；541,910 − 5,268 = <b>536,642</b>。不能只按 <code>invoice</code> 去重：一张发票平均 <b>25.38</b> 行商品明细、最多 1,114 行，按发票去重会把 53.6 万行压成约 2.5 万单，直接毁掉表。也不能按客户去重（一个客户多张发票）</td></tr>
+    <tr><td>CASE 顺序</td><td><b>C% 必须先判</b>，因为取消单也可能 quantity&lt;0 且 price=0；先判 A% 再判 C% 会把取消里的部分算错；最后才是 <code>quantity&lt;0 and price=0</code>（盘亏），其余 <code>sale</code></td></tr>
+    <tr><td>为什么不再用 <code>quantity&lt;0</code> 判 adjust</td><td>第一版是 <code>C%→cancel, quantity&lt;0→adjust, else sale</code>。三类<b>行数</b>都对，但金额对账不对：<code>sale</code> 算出 <b>10,620,004.68</b>，比正确值 10,631,066.74 <b>少 11,062.06</b>；<code>adjust</code> 从 −11,062.06 变成 0（相对正确值多 11,062.06）。原因是三行 <code>A</code> 前缀 <code>Adjust bad debt</code>，<code>quantity=+1</code>、单价分别为 <code>+11062.06 / −11062.06 / −11062.06</code>（合计 −11,062.06），数量为正所以全被划进 <code>sale</code>。修法：取消看 C%，调整看 A%，盘亏看“负数量且零单价”，<b>盯价格符号而不是数量符号</b>。差额大小 11,062.06，方向是 sale 少、adjust 多；总净额 9,726,024.95 不变，所以只看总数发现不了</td></tr>
+    <tr><td><code>is_anonymous</code></td><td>客户 ID 为空记 1；后面客户分析全用 <code>customer_id is not null</code> 过滤，行数占比与金额占比都在报告里交代</td></tr>
+  </table></div>
+
+  <h3>3.3 对账结果（背下来）</h3>
+  <div class="scroll"><table class="tight c4">
+    <tr><th>order_type</th><th class="n">行数</th><th class="n">金额</th><th>说明</th></tr>
+    <tr><td><code>sale</code></td><td class="n">526,052</td><td class="n">10,631,066.74</td><td>GMV（发货侧毛额）</td></tr>
+    <tr><td><code>cancel</code></td><td class="n">9,251</td><td class="n">−893,979.73</td><td>ODS 中 C 前缀 9,288，差 37 是重复行被去重</td></tr>
+    <tr><td><code>adjust</code></td><td class="n">1,339</td><td class="n">−11,062.06</td><td>= 三行 A 坏账（+ 1,336 行零价盘亏不影响金额）</td></tr>
+    <tr><td><b>合计</b></td><td class="n"><b>536,642</b></td><td class="n"><b>9,726,024.95</b></td><td>= 净营收</td></tr>
+  </table></div>
+  <p><b>五项检查</b>：DWD 行数 536,642；ODS−DWD = 5,268；三类行数合计 536,642；<code>amount &lt;&gt; quantity*price</code> 行数 0；<code>adjust</code> 净额 −11,062.06。SQL 里用 <code>group by order_type with rollup</code> 一次打出行数与金额小计/总计。</p>
+  <div class="lead"><b>GMV 与净营收差 90 万：</b>GMV 10,631,066.74 − 退货 893,979.73 − 坏账 11,062.06 = 净营收 9,726,024.95。写“年营收”必须用净额，写“GMV”才用毛额；面试官问一句退货率就能听出你有没有算过。</div>
+
+  <h2 id="p2-03">4. <code>03-dim-product.sql</code>（50 行）：一码一行的商品维表</h2>
+  <pre><code>create table if not exists dim_product(
+    stock_code varchar(32) not null COMMENT '主键',
+    product_name varchar(128) not null COMMENT '众数描述,不可为空',
+    variant_cnt int null COMMENT '一个码下有几种',
+    is_product tinyint not null COMMENT 'stock_code是五位纯数字即为1',
+    first_dt DATE not null COMMENT '首次日期',
+    last_dt DATE not null COMMENT '最后日期',
+    category varchar(32) not null default '未分类' COMMENT '品类，05 回填',
+    primary key (stock_code)
+) ...;</code></pre>
+  <pre><code>with base as (
+    select stock_code, description, count(*) as cnt
+    from dwd_retail where description is not null
+    group by stock_code, description
+), ranked as (
+    select stock_code, description, cnt,
+           row_number() over (partition by stock_code
+                              order by cnt desc, length(description) desc, description) as rn
+    from base
+), name_pick as (
+    select stock_code, description as product_name from ranked where rn = 1
+), span as (
+    select stock_code, min(dt) as first_dt, max(dt) as last_dt,
+           count(distinct description) as variant_cnt
+    from dwd_retail group by stock_code
+)
+select a.stock_code, coalesce(b.product_name, a.stock_code), a.variant_cnt,
+       case when a.stock_code in ('POST','DOT','M','C2','D','S','BANK CHARGES','AMAZONFEE','CRUK','B')
+                 or a.stock_code like 'gift\_0001\_%'
+            then 0 else 1 end,
+       a.first_dt, a.last_dt
+from span a left join name_pick b on a.stock_code = b.stock_code;</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>段 / 写法</th><th>在干什么，为什么</th></tr>
+    <tr><td><code>base</code> + <code>ranked</code></td><td>按 <code>stock_code, description</code> 计数，<code>row_number()</code> 按 <code>cnt desc, length(description) desc, description</code> 排序取 <code>rn=1</code>，即众数描述。<b>不能用 <code>max(description)</code></b>：<code>description</code> 里混了人工备注（<code>Found</code>、<code>wrongly marked. 23343 in box</code>），按字母序 <code>max</code> 会把故障日志当商品名。备注是一次性的、商品名重复出现，众数天然过滤，但这个结论只在“备注频次远低于商品名”时成立</td></tr>
+    <tr><td>并列处理</td><td>12 个编码存在同频并列；只按 <code>cnt desc</code> 结果不稳定。第二键最初用字母序，有 4 个码选错（如 84743C 在 <code>ORANGE FELT VASE + FLOWERS</code> 与 <code>damages</code> 间选了 <code>damages</code>；84809B 选了 <code>damaged</code>；DCGS0069 选了 <code>ebay</code>）；改成 <b>长度优先</b> 后 4 个全对，依据是“商品名比备注长”</td></tr>
+    <tr><td><code>span</code> + <code>left join</code></td><td><code>span</code> 保证所有 <code>stock_code</code> 都进维表（包括没有描述的 110 个码）；<code>name_pick</code> 只覆盖有描述的，所以左连接 + <code>coalesce(product_name, stock_code)</code> 用编码兜底命名。查过：110 个无描述码全是 <code>adjust</code> 盘亏、<code>price=0</code>，从没卖过，填编码最诚实</td></tr>
+    <tr><td><code>variant_cnt</code></td><td><code>count(distinct description)</code>：1 有 3,203 个；≥2 有 645 个（混备注，众数可能翻车）；0 有 110 个。三数和 = 3,958。这列不服务业务，服务“商品名准不准”的可信度判断</td></tr>
+    <tr><td><code>is_product</code></td><td>黑名单：11 类费用/调整码（POST、DOT、M、C2、D、S、BANK CHARGES、AMAZONFEE、CRUK、B、<code>gift_0001_*</code>）。最初用“五位纯数字”正则判商品，错 17 个：有 8 个真商品编码体系不同（<code>DCGSSGIRL</code>、<code>DCGS0004</code>、<code>PADS</code> 等），9 个废弃无名码。修正后 <code>is_product=1</code> 3,943、非商品 15</td></tr>
+    <tr><td><code>gift\_0001\_%</code></td><td><code>LIKE</code> 里 <code>_</code> 是单字符通配符，必须反斜杠转义；不转义会匹配 <code>giftX0001Y20</code> 这类，范围悄悄变大、不报错</td></tr>
+  </table></div>
+  <p><b>脚本结尾</b> <code>select count(*), sum(is_product=1), sum(product_name is null)</code> 对账：总行数 3,958，商品码数 3,943，空名 0（<code>coalesce</code> 兜底后非空）。</p>
+  <div class="warn"><b>已知不修</b>：18 个编码的商品名仍是备注（<code>re-adjustment</code>、<code>Unsaleable, destroyed.</code>、<code>ebay</code>）；这些码 sale 行数全为 0（共 20 行 / 536,642，零销售额），记录为已知缺陷。</div>
+
+  <h2 id="p2-04">5. <code>04-dim-category-rule.sql</code> + <code>05-dim-category.sql</code>：品类是造出来的</h2>
+  <div class="lead">数据里<b>没有品类字段</b>：<code>stock_code</code> 是编码、<code>description</code> 是商品名、<code>country</code> 是国家。“品类”100% 是规则映射出来的，报告里必须写明。</div>
+  <h3>5.1 两条被数据否决的路，第三条是关键词码表</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>方案</th><th>为什么走不通（实测）</th></tr>
+    <tr><td><code>stock_code</code> 前两位</td><td><code>DO</code>（其实是 <code>DOT</code> 邮费）冲进 Top7、20.6 万；<code>22/23/21</code> 只是编号段，不是品类</td></tr>
+    <tr><td>商品名首词</td><td>首词全是颜色尺寸包装：<code>SET</code> 200、<code>PINK</code> 153、<code>VINTAGE</code> 84、<code>CHRISTMAS</code> 35；英文商品名结构是“颜色+尺寸+风格+品类”，<b>品类词在末尾</b></td></tr>
+    <tr><td>关键词码表（采用）</td><td>65 条规则表，SQL 不变，规则可增删改查、可比较两套规则</td></tr>
+  </table></div>
+  <pre><code>create table dim_category_rule(
+    keyword  varchar(32) not null COMMENT '关键词,给人看的',
+    pattern  varchar(64) not null COMMENT '匹配模式,给SQL用的',
+    category varchar(32) not null COMMENT '归到哪一类',
+    priority int         not null COMMENT '越大越优先',
+    primary key (keyword)
+) ... comment='品类规则码表,可增删改,不改SQL';</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>设计点</th><th>说明</th></tr>
+    <tr><td>为什么有 <code>keyword</code> 还要 <code>pattern</code></td><td>一个关键词一种最佳匹配法：<code>RING</code> 子串会误伤 133 个（SPRING / STRING / DURING），所以写 <code>\\bring</code>；<code>TIN</code> 左边界会把 TINY 吃进来，写 <code>\\btin\\b</code>；<code>CARD</code> 写 <code>\\bcard\\b</code> 防 CARDBOARD；<code>TEA LIGHT</code> 写 <code>\\btea ?light</code> 兼容拼写</td></tr>
+    <tr><td>MySQL 里 <code>\\b</code> 的坑</td><td>字符串字面量里 <code>\b</code> 是退格符，不是正则的“反斜杠+b”；每个词边界都要写 <code>\\b</code>。写错不报错，覆盖率直接掉到 0</td></tr>
+    <tr><td>优先级分层</td><td>具体物（灯饰/香氛/厨房/包袋…）<b>10</b>；<code>CANDLE HOLDER</code> <b>11</b>（压过 <code>CANDLE</code> 10）；收纳（BOX/JAR/TIN/STORAGE/BASKET）<b>5</b>（低于家纺等，避免抢走 TEA TIN 之类）；<code>CHRISTMAS</code> 兜底 <b>1</b>（只沾“圣诞”没沾具体品类的才归节日装饰）</td></tr>
+    <tr><td>两轮规则</td><td>首轮 56 条 + 第二轮按<b>销售额缺口</b>补 9 条（NIGHT LIGHT、LIGHTS、HOT WATER BOTTLE、TEACUP、SAUCER、MEMOBOARD、CHALKBOARD、BAKING、JAM MAKING）= 65 条。README 文字里还列了 <code>SPICE TIN</code>，但代码表里没有；以代码 65 条为准</td></tr>
+    <tr><td>码表 vs <code>case when</code></td><td><code>case when</code> 的优先级 = 分支位置，不能排序、不能查、改一行要挪整段；码表里优先级是一个整数列，加词是 insert，调优先级是 update，审计“为什么归灯饰”能查命中了几条规则；换一套规则可以再建一套码表，同一条 SQL 跑两版</td></tr>
+  </table></div>
+
+  <h3>5.2 回填：<code>regexp</code> + <code>row_number</code> 选唯一命中</h3>
+  <pre><code>update dim_product set category = '非商品' where is_product = 0;
+
+update dim_product p
+join (
+    with temp as (
+        select p.stock_code, p.product_name, a.category, a.keyword, a.priority
+        from dim_product p
+        join dim_category_rule a on p.product_name regexp a.pattern
+    ), ranked as (
+        select *, row_number() over (
+            partition by stock_code
+            order by priority desc, length(keyword) desc, keyword
+        ) as rn
+        from temp
+    )
+    select stock_code, category from ranked where rn = 1
+) t on p.stock_code = t.stock_code
+set p.category = t.category;</code></pre>
+  <div class="scroll"><table class="tight c4">
+    <tr><th>版本</th><th>排序</th><th>结果</th><th>例子</th></tr>
+    <tr><td>第一版</td><td><code>priority, keyword desc</code>（升序）</td><td>优先级最低的先赢，<b>199 个商品错位（占已分类 9.7%）</b></td><td><code>50'S CHRISTMAS GIFT BAG</code> 被 CHRISTMAS(1) 抢成节日装饰；<code>3 TIER CAKE TIN</code> 被 TIN(5) 抢成收纳</td></tr>
+    <tr><td>第二版</td><td><code>priority desc, keyword</code>（字母序）</td><td>仍错 52 个</td><td>PAPER 赢 PARASOL、CAKE 赢 TOWEL、MIRROR 赢 T-LIGHT——修饰词排在核心名词前</td></tr>
+    <tr><td>最终</td><td><code>priority desc, length(keyword) desc, keyword</code></td><td>优先级定档次、长度挑核心名词、字母序保证可重复</td><td>一条商品只归一个品类，不会 JOIN 后行数膨胀</td></tr>
+  </table></div>
+  <p><b>为什么必须去重到 <code>rn=1</code>：</b>一条 <code>product_name</code> 可能同时命中多个关键词（如 <code>CANDLE HOLDER</code> 同时命中 CANDLE 和 CANDLE HOLDER，<code>TEA LIGHT</code> 同时命中 TEA 相关与 T-LIGHT）；如果直接 JOIN 回写，一个 stock_code 会出现多行品类，月度 Top5 的收入会被重复计算。取 <code>rn=1</code> 保证一码一类。</p>
+  <p><b>覆盖率要按销售额算：</b>首轮 56 条时商品覆盖 52.1%，但<b>销售额只覆盖 63.1%</b>，<code>未分类</code> 是第一大“品类”（36.9%）；<code>未分类</code> 内部是长尾，前 20 个商品只占 18%。补 9 个词后：商品覆盖 53.6%（+1.5 个点），销售额覆盖 <b>69.4%</b>（+6.3 个点），未分类销售额 36.9% → 30.6%。补词要看销售额缺口，不看商品数缺口。</p>
+  <p><b>最终分布：</b>未分类 1,830 / 已分类 2,113 / 非商品 15 = 3,958。</p>
+
+  <h2 id="p2-06">6. <code>06-monthly-top5.sql</code>（21 行）：月度 GMV Top5 品类</h2>
+  <pre><code>with m as (
+    select date_format(d.dt,'%Y-%m') as ym, p.category as cate,
+           sum(d.amount) as amt, count(*) as item_cnt
+    from dwd_retail d join dim_product p on d.stock_code = p.stock_code
+    where d.order_type='sale'
+      and p.is_product=1
+      and p.category &lt;&gt; '未分类'
+    group by ym, cate
+), r as (
+    select *, row_number() over (partition by ym order by amt desc, item_cnt) as rn
+    from m
+)
+select ym, rn, cate, amt
+from r where rn &lt;= 5
+order by ym, rn;</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>子句</th><th>为什么必须这么写</th></tr>
+    <tr><td><code>order_type='sale'</code></td><td>GMV 是发货侧毛额；cancel/adjust 是退货与坏账，属于净营收口径，混进来金额就错</td></tr>
+    <tr><td><code>is_product=1</code></td><td>排除邮费、手续费、坏账码——它们不是商品，却可能金额很大（POST 1,257 行等）</td></tr>
+    <tr><td><code>category &lt;&gt; '未分类'</code></td><td><code>未分类</code> 占销售额 30.6%，每月都是第一；排进去等于每月前三名里有一个叫“我不知道”。单列、标注、不参与排名</td></tr>
+    <tr><td><code>row_number() over (partition by ym order by amt desc, item_cnt)</code></td><td>每个月内部按 GMV 降序取前 5；<code>item_cnt</code> 是并列时的第二排序键（保证可重复）；用 <code>row_number</code> 不是 <code>rank</code>，保证严格 5 行/月，不出现并列多行</td></tr>
+    <tr><td>结果</td><td><b>13 个月 × 5 = 65 行</b>；2010-12 与 2011-12 都保留（不剔除圣诞季）</td></tr>
+  </table></div>
+  <h3>6.1 结论怎么讲（带数字）</h3>
+  <ul>
+    <li><b>一年三次换主力</b>：2011-01 ~ 04 厨房餐具（66k–94k）；2011-05 ~ 11 包袋（97k–151k）；2011-12 纸品文具（188k）。</li>
+    <li><b>绝对额会被营业天数干扰，换占比才看清</b>：纸品文具 1 月 4.4% → 12 月 <b>40.3%</b>；灯饰 1 月 9.0% → 11 月 <b>15.1%</b> → 12 月 8.7%；包袋 1 月 11.5% → 8 月 <b>25.0%</b> → 12 月 9.0%。</li>
+    <li><b>三条业务解读</b>：包袋是夏季主力（旺季 5–10 月）；灯饰是圣诞前置（11 月峰值、12 月回落，货在 11 月已备完）；纸品文具是圣诞临时爆发（12 月前 8 天占当月 40.3%，<b>全年 32.5% 的销售额堆在这 8 天</b>）。</li>
+    <li><b>反直觉</b>：首饰 299 个商品（最多）销售额只占 0.4%（最低）；包袋 153 个商品（第 9）销售额占 10.8%（第 1）——按 SKU 数量配货架会做错决策。</li>
+    <li><b>残缺月</b>：2011-12 只有 8 个营业日，GMV 637,808.33，日均 <b>79,726.04</b> 全年最高；2011-11 26 天，日均 57,841.03。把 12 月总额低读成“崩了”是最容易踩的坑。</li>
+  </ul>
+
+  <h2 id="p2-07">7. <code>07-customer-retention.sql</code>（120 行）：一条 WITH 链五段</h2>
+  <p>MySQL 的 <code>WITH</code> 后面只能跟一条 <code>SELECT</code>，所以五段共用一条 CTE 链，一次只输出一段（默认末尾 <code>from RFM ... limit 20</code>）。要换输出，把末尾的 <code>from RFM</code> 换成对应 CTE 名（<code>temp_03</code> 宽表、<code>temp_05</code> 分层、<code>cohort_02</code> 长表、<code>cohort_03</code> 矩阵）。</p>
+
+  <h3>7.1 第一段：客户宽表 <code>temp_01 → temp_03</code></h3>
+  <pre><code>temp_01 as (
+    select customer_id, country, count(*) as cnt
+    from dwd_retail
+    where order_type = 'sale' and customer_id is not null
+    group by customer_id, country
+), ranked as (
+    select customer_id, country,
+           row_number() over (partition by customer_id order by cnt desc, country) as rn
+    from temp_01
+), country_pick as (
+    select customer_id, country from ranked where rn = 1
+), temp_02 as (
+    select customer_id, min(dt) as first_dt, max(dt) as last_dt,
+           count(distinct invoice) as order_cnt, sum(quantity) as item_cnt,
+           sum(amount) as gmv,
+           count(distinct date_format(dt,'%Y-%m')) as active_month_cnt
+    from dwd_retail
+    where order_type = 'sale' and customer_id is not null
+    group by customer_id
+), temp_03 as (
+    select a.customer_id, a.first_dt, a.last_dt, a.order_cnt, a.item_cnt, a.gmv, a.active_month_cnt, b.country
+    from temp_02 a left join country_pick b on a.customer_id = b.customer_id
+)</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>字段 / 逻辑</th><th>定义与陷阱</th></tr>
+    <tr><td><code>country</code> 取众数</td><td>一个客户可能出现在多个国家；<code>temp_01</code> 按客户+国家计数，<code>row_number</code> 按 <code>cnt desc, country</code> 取第一：次数最多，并列取字典序最小</td></tr>
+    <tr><td><code>order_cnt</code></td><td><b><code>count(distinct invoice)</code></b>。同一张发票平均 25.38 行商品，最多 1,114 行；<code>count(*)</code> 会把商品行数当订单数（18,536 单被报成 392,733 行，放大 21 倍）</td></tr>
+    <tr><td><code>item_cnt</code> / <code>gmv</code></td><td><code>sum(quantity)</code> / <code>sum(amount)</code>，都只算 sale 且实名的行</td></tr>
+    <tr><td><code>active_month_cnt</code></td><td><code>count(distinct date_format(dt,'%Y-%m'))</code>：有购买的月份数，1 个客户最多 13</td></tr>
+    <tr><td><b>踩过的坑</b></td><td>第一版 <code>temp_01</code> 加了 <code>where order_type='sale' and customer_id is not null</code>，<code>temp_02</code> 忘了加，结果 <code>gmv</code> 汇总成 <b>9,726,024.95</b>——正好等于三类净额（销售+撤单+坏账）。这个数本身就是证据：和净额完全相等说明 where 没生效。现在两处都加了过滤</td></tr>
+    <tr><td>客户行数</td><td><code>count(distinct customer_id)</code> 在 sale 且实名口径下是 <b>4,339</b>；不是 ODS 的 4,372</td></tr>
+  </table></div>
+
+  <h3>7.2 第二段：复购分层 <code>temp_04 → temp_05</code></h3>
+  <pre><code>case when order_cnt = 1 then '1'
+     when order_cnt = 2 then '2'
+     when order_cnt = 3 or order_cnt = 4 then '3-4'
+     when order_cnt >= 5 and order_cnt <= 9 then '5-9'
+     when order_cnt >= 10 then '10+'
+end as layer</code></pre>
+  <div class="scroll"><table class="tight c5">
+    <tr><th>层</th><th class="n">人数</th><th class="n">人数占比</th><th class="n">金额</th><th class="n">金额占比</th></tr>
+    <tr><td>1 单</td><td class="n">1,494</td><td class="n">34.43%</td><td class="n">613,989.56</td><td class="n">6.91%</td></tr>
+    <tr><td>2 单</td><td class="n">835</td><td class="n">19.24%</td><td class="n">737,463.75</td><td class="n">8.30%</td></tr>
+    <tr><td>3–4 单</td><td class="n">895</td><td class="n">20.63%</td><td class="n">1,202,449.32</td><td class="n">13.53%</td></tr>
+    <tr><td>5–9 单</td><td class="n">724</td><td class="n">16.69%</td><td class="n">1,773,022.48</td><td class="n">19.95%</td></tr>
+    <tr><td><b>10+ 单</b></td><td class="n"><b>391</b></td><td class="n"><b>9.01%</b></td><td class="n">4,560,301.78</td><td class="n"><b>51.31%</b></td></tr>
+    <tr><td><b>合计</b></td><td class="n"><b>4,339</b></td><td class="n">100%</td><td class="n">8,887,226.89</td><td class="n">100%</td></tr>
+  </table></div>
+  <p>复购率 <b>65.57%</b>（2,845 / 4,339 至少买过 2 单），人均 <b>4.27</b> 单，最高 <b>210</b> 单。两个实现细节：分箱<b>不等宽</b>（1 单独一箱、2 单独一箱，首购与复购一次的行为差最大；尾部合并 10+）；排序键用每箱的 <code>max(order_cnt)</code>，<b>不用箱名字符串</b>——字符串排序会把 <code>10+</code> 排在 <code>2</code> 前面（<code>1, 10+, 2, 3-4, 5-9</code>）。</p>
+
+  <h3>7.3 第三段：cohort 长表 <code>temp_06 → cohort_02</code></h3>
+  <pre><code>temp_06 as (
+    select distinct customer_id, date_format(dt,'%Y-%m') as ym
+    from dwd_retail
+    where order_type = 'sale' and customer_id is not null
+    group by customer_id, ym
+), temp_07 as (
+    select customer_id, min(ym) as first_ym from temp_06 group by customer_id
+), cohort as (
+    select a.customer_id, a.ym, b.first_ym,
+           period_diff(replace(a.ym,'-',''), replace(b.first_ym,'-','')) as n
+    from temp_06 a join temp_07 b on a.customer_id = b.customer_id
+), cohort_02 as (
+    select first_ym as cohort, ym, count(*) as customer_cnt, n
+    from cohort group by first_ym, ym, n
+)</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>点</th><th>说明</th></tr>
+    <tr><td>别名 <code>ym</code> 不是 <code>dt</code></td><td>同层里 <code>dt</code> 是原日期列，别名重名会分不清“日期还是月份”；TASK-01 里专门改过</td></tr>
+    <tr><td><b>一个客户有几个活跃月就出几行</b></td><td>中间没买的月份<b>不补行</b>；所以长表是“三角形”不是满矩阵。2011-03 这批 452 人：2011-03 n=0 452 人、04 n=1 68 人、05 n=2 114 人 … 12 n=9 39 人</td></tr>
+    <tr><td><code>period_diff</code> 坑</td><td>只吃六位 <code>YYYYMM</code>：传 <code>'201113'</code> 或 <code>'201100'</code> 直接 <b>ERROR 1210</b>；传 <code>'2011-05'</code> 不报错但<b>静默返回 0</b>（更危险）。所以先 <code>replace(ym,'-','')</code></td></tr>
+    <tr><td>规模</td><td>13 个 cohort，<code>cohort_02</code> 有观测 <b>91 行</b>；人数合计 <b>13,055</b>（注意：这是“人×活跃月”的观测数，不是 13 个 cohort 的人数之和）</td></tr>
+    <tr><td><code>select distinct ... group by</code></td><td>这里 <code>distinct</code> 与 <code>group by customer_id, ym</code> 作用重叠（写重了），结果正确但可简化；被要求 code review 时能指出来</td></tr>
+  </table></div>
+
+  <h3>7.4 第四段：留存矩阵 <code>cohort_03</code></h3>
+  <pre><code>select cohort,
+       max(case when n = 0 then customer_cnt end) as size,
+       round(100 * max(case when n = 1 then customer_cnt end)
+                   / max(case when n = 0 then customer_cnt end), 2) as m1,
+       ...  m2 ... m12
+from cohort_02 group by cohort</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>点</th><th>说明</th></tr>
+    <tr><td><code>max(case when ...)</code> 不是求最大</td><td>是在多行里“把指定 n 的那一行挑出来”：<code>case when</code> 只在那一个 n 上有值，其余全是 NULL，<code>max</code> 跳过 NULL 拿到唯一值。裸写 <code>case when</code> 会报 <b>ERROR 1055</b>（<code>group by cohort</code> 后 10 行并 1 行，<code>select</code> 位置只能放一个值）</td></tr>
+    <tr><td>为什么不用 <code>sum(case ... else 0)</code></td><td>也能跑，但遇到重复值会把它们加在一起。曾故意把 2011-03 的 n=0 复制两行测试：<code>max</code> 给 452，<code>sum</code> 给 904。<b>用 max 一旦异常立刻能发现，用 sum 永远发现不了</b></td></tr>
+    <tr><td>为什么做到 m12</td><td>任务书原定 m0–m11，但 2010-12 cohort 存在 n=12 的实测值（235 人）；只做 12 列会丢掉唯一的完整观测</td></tr>
+    <tr><td>2010-12 行示例</td><td>size 885：m0 100.0 / m1 36.61 / m2 32.3 / m3 38.4 / … / m11 50.3 / m12 26.6（唯一有完整 12 个月观测的一批）</td></tr>
+    <tr><td>NULL 不是 0</td><td>13 个 cohort × 13 列 = 169 格，有观测 <b>91 格</b>，右下 <b>78 格是 NULL</b>。包 <code>coalesce(...,0)</code> 或 <code>else 0</code> 会让 2011-12 的 m1 显示 0.0%，把“还没发生/观测不到”错说成“全跑光”</td></tr>
+  </table></div>
+  <p><b>四个读法上的坑：</b>① 右下三角当 0 会把平均留存拉低，78 格不能插补；② 2011-01 的 m11=11.75 落在只有 8 天的 2011-12，不是流失断崖；③ 2011-03 的 m1=15.0、m2=25.2 的“回升”是 4 月淡、5 月回暖的<b>季节性混入留存曲线</b>，不是回流；④ 2011-12 cohort 只有 41 人、8 天，m0=100% 没有分析价值。</p>
+  <p><b>10 个可比 cohort 的 m1：</b>22.06 / 18.68 / 15.04 / 21.33 / 19.01 / 17.36 / 18.09 / 20.71 / 23.41 / 24.02，<b>均值 19.97%</b>。剔除的是 2010-12（圣诞季首购 36.61%，异常）与 2011-12（只有 8 天，观察不满月）；README 写法是“掐头去尾后 10 个可比 cohort”。</p>
+
+  <h3>7.5 第五段：RFM（<code>RFM</code> CTE + 末尾输出）</h3>
+  <pre><code>case when datediff('2011-12-09', last_dt) &lt;= 30 then 5
+     when ... &lt;= 90 then 4
+     when ... &lt;= 180 then 3
+     when ... &lt;= 270 then 2
+     when ... &gt; 270 then 1 end as R_score,
+case when order_cnt = 1 then 1
+     when order_cnt = 2 then 2
+     when order_cnt = 3 or order_cnt = 4 then 3
+     when order_cnt &gt;= 5 and order_cnt &lt;= 9 then 4
+     when order_cnt &gt;= 10 then 5 end as F_score,
+case when gmv &lt;= 248.61 then 1
+     when gmv &lt;= 487.02 then 2
+     when gmv &lt;= 932.97 then 3
+     when gmv &lt;= 2054.36 then 4
+     when gmv &gt; 2054.36 then 5 end as M_score</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>维度</th><th>定义 / 切法</th><th>为什么</th></tr>
+    <tr><td>R</td><td><code>datediff('2011-12-09', last_dt)</code>，越小越好；阈值 30 / 90 / 180 / 270 天；五档人数 1,668 / 1,222 / 591 / 473 / 385</td><td>一个月、一季度、半年、三季，有业务含义；<code>datediff(a,b)=a−b</code>，基准日在前</td></tr>
+    <tr><td>F</td><td>直接复用复购五箱（1/2/3-4/5-9/10+）</td><td>该分箱金额占比 6.91% → 51.31% 单调升，已有实证</td></tr>
+    <tr><td>M</td><td>分位点 p20/p40/p60/p80：248.61 / 487.02 / 932.97 / 2,054.36；每档约 868 人</td><td>金额长尾，均值 2,048 是中位数 669 的 3 倍；等距切 0–280,206 的人数会是 4,322/10/3/2/2，99.6% 挤同一档，这一维失效</td></tr>
+    <tr><td>为什么不用 <code>ntile(5)</code></td><td><code>ntile</code> 会把同一个值切进相邻两组：买 1 单的共 1,494 人，每档只有 868 人 → 868 人 1 分、626 人 2 分，差别只来自排序位置；R 第 179 天也出现同值不同分</td></tr>
+    <tr><td>发现一</td><td>R=5（30 天内买过）1,668 人占 38.4%，贡献 <b>70.78%</b> 金额；R=4 17.60%、R=3 5.38%、R=2 3.64%、R=1 2.60%。“高频”和“近期”两个条件叠起来才是钱</td></tr>
+    <tr><td>发现二</td><td>客户 <b>12346</b>：<code>r=1, f=1, m=5</code>，首单末单都是 2011-01-18，一单 77,183.60，之后 325 天没再来——纯金额榜第 10，RFM 一眼看出“已流失的一次性大单”</td></tr>
+    <tr><td>发现三</td><td>客户 <b>16446</b>：<code>r=5, f=2, m=5</code>，2 单 168,472.50，末单就是数据最后一天——大额高频/近期，是另一头</td></tr>
+  </table></div>
+  <p><b>关于 51.31% 的业务解读（被问“那是不是只服务这 391 人”）：</b>51.31% 是 <b>GMV 贡献占比不是人数占比</b>，这 391 人只占 9.01%；数据只有 13 个月、4,339 个有效买家，只能支持“资源向高频客户倾斜”，支持不了“放弃其余 90%”。高客单低频的人是新客转化来源，低频流失也影响口碑——应是分层运营，不是二选一。</p>
+
+  <h2 id="p2-qa">8. 口径、缺陷、运行与追问</h2>
+
+  <h3>8.1 三个口径问题（README 第 7 节开头）</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>问题</th><th>数据</th><th>结论</th></tr>
+    <tr><td><b>Q1 匿名行</b></td><td>sale 口径 526,052 行中：实名 392,733 行（74.66%）/ 金额 8,887,226.89（83.60%）；匿名 133,319 行（25.34%）/ 金额 1,743,839.85（16.40%）。匿名单行 13.08 元 vs 实名 22.63 元（57.8%）</td><td>客户分析全排除匿名，但报告必须写“本表口径为实名客户，覆盖 83.60% GMV”。33 个只在撤单/坏账出现的客户按 sale 过滤后自然掉出，得到 4,339 而非 4,372</td></tr>
+    <tr><td><b>Q2 “次”</b></td><td><code>count(*)</code>=392,733 行；<code>count(distinct dt)</code>=305 天；<code>count(distinct invoice)</code>=<b>18,536</b> 单</td><td>必须 <code>distinct invoice</code>；<code>count(*)</code> 会把 18,536 单报成 39 万，复购率接近 100% 且不报错；<code>distinct dt</code> 只有 305 个值，买 210 单和 30 单的人被压成同一数</td></tr>
+    <tr><td><b>Q3 2011-12 只有 8 天</b></td><td>2011-12 8 个营业日，GMV 637,808.33，日均 79,726.04 全年最高；2011-11 26 天，日均 57,841.03</td><td>不剔除、不补数据、全部标注；影响月度趋势末点、留存矩阵 m11 列、2011-11 的 m1 三处</td></tr>
+  </table></div>
+
+  <h3>8.2 已知缺陷（诚实清单，面试被问“你这个准吗”就背这些）</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>缺陷</th><th>影响范围</th><th>为什么不修</th></tr>
+    <tr><td><code>未分类</code> 占销售额 30.6%</td><td>所有品类结论的分母</td><td>长尾：前 20 个商品只占未分类 18%；补词边际收益已降到 1 词 ≤1 个百分点</td></tr>
+    <tr><td>18 个编码商品名是备注</td><td>20 行 / 536,642，零销售额</td><td>需建噪音词典，收益 18 个码，不值</td></tr>
+    <tr><td>52 个跨品类商品按“关键词长度”取一</td><td>占已分类 2.5%</td><td>“PARTY BAG + STICKER SET”归包袋还是纸品文具是业务判断，无客观答案；长度规则只让结果稳定，不让结果更对</td></tr>
+    <tr><td>2011-12 只有 8 天</td><td>月度趋势末点</td><td>剔除会丢全年最关键圣诞季；标注天数 + 给占比口径</td></tr>
+    <tr><td>品类规则是启发式，非人工标注</td><td>全部品类结论</td><td>固定种子抽 25 个：22 正确 / 1 错（<code>BLUE HARMONICA IN BOX</code> 被 BOX 抓进收纳）/ 2 边界 → <b>88%</b>（宽松 96%）。报告必须写这个数，不能写“全部正确”</td></tr>
+    <tr><td>客户分析是毛留存</td><td>留存矩阵</td><td>只统计 sale 行，不扣后续撤单；撤单 9,251 行中 95.9% 有 customer_id 理论上能扣，但扣完是“净成交客户数”口径，和本节其余数不再可比；明确标为毛留存</td></tr>
+  </table></div>
+
+  <h3>8.3 怎么跑（复现顺序）</h3>
+  <pre><code>python python/profile_retail.py          # xlsx → csv（只读第二个 sheet，index=False）
+
+mysql -uroot practice &lt; sql/01-ods-load.sql          # 541,910 行
+mysql -uroot practice &lt; sql/02-dwd-item.sql          # 536,642 行
+mysql -uroot practice &lt; sql/03-dim-product.sql       #   3,958 行
+mysql -uroot practice &lt; sql/04-dim-category-rule.sql #      65 条规则
+mysql -uroot practice &lt; sql/05-dim-category.sql      # 回填 category
+mysql -uroot practice &lt; sql/06-monthly-top5.sql      #      65 行结果
+mysql -uroot practice &lt; sql/07-customer-retention.sql # 末尾输出 RFM TOP20</code></pre>
+  <p class="muted small">全部脚本可重复执行，不需先清库：01、02、03、04 都先 <code>drop table if exists</code> 再建；<code>category</code> 直接写在 03 的 DDL 里（默认 '未分类'），05 只做 update。前置：MySQL 8、<code>my.ini</code> 含 <code>local-infile=1</code>、JDBC 加 <code>?allowLoadLocalInfile=true</code>。</p>
+
+  <h3>8.4 高频追问（先答，再点开）</h3>
+
+  <details class="q"><summary>为什么 ODS 不设主键、DWD 不设主键、DIM 必须设主键？</summary><div class="a">区别在粒度。ODS 是原样贴源；DWD 一行 = 一张发票的一条商品行，没有天然唯一标识，同一发票多条商品、同一商品多张发票，自增 id 只是贴标签。曾想用 <code>(invoice, stock_code, quantity, price)</code> 当主键，实测去重后仍有 3 组冲突——主键是数据事实不是愿望。DIM 一码一行，<code>stock_code</code> 天然唯一，主键能真正约束；开发中它当场拦下一个 1,800 万行笛卡尔积和一次一对多膨胀，没主键这两次都会静默灌进去。</div></details>
+
+  <details class="q"><summary>重复行为什么不能直接按发票去重，非要八列 <code>DISTINCT</code>？</summary><div class="a">一张发票平均 <b>25.38</b> 行商品明细、最多 1,114 行；按发票去重会把 536,642 行压成约 2.5 万单，整张表被毁。八列完全相同的重复行是真实的数据重复（5,268 行），只能对八列整行去重；541,910 − 5,268 = 536,642，这条等式写进了对账。</div></details>
+
+  <details class="q"><summary><code>cancel</code> 在 ODS 里 9,288 行，DWD 里 9,251 行，少的 37 行去哪了？</summary><div class="a">去重。ODS 有 37 条 C 前缀记录八列完全重复，<code>SELECT DISTINCT</code> 后只剩 9,251；不是漏数，是重复行被去掉。</div></details>
+
+  <details class="q"><summary>第一版订单分类到底错在哪？11,062.06 是怎么发现的？</summary><div class="a">第一版规则：<code>C%→cancel, quantity&lt;0→adjust, else sale</code>。三类行数都对（526,052 / 9,251 / 1,339），但做<b>金额对账</b>时 sale 合计 10,620,004.68，比正确值 10,631,066.74 少 11,062.06。顺着差额找到三行 <code>A</code> 前缀 <code>Adjust bad debt</code>：<code>quantity=+1</code>、单价 +11062.06 / −11062.06 / −11062.06，数量为正所以被算成 sale。修正为：先判 C%（取消）再判 A%（坏账调整），再判 <code>quantity&lt;0 and price=0</code>（盘亏），其余 sale。</div></details>
+
+  <details class="q"><summary>为什么不只用 <code>quantity&lt;0</code> 判退货？原来的规则对 1,336 条盘亏不是也对了吗？</summary><div class="a">那是数据巧合：那 1,336 条恰好都 <code>price=0</code>，金额合计为 0，看起来没问题。换一份数据只要有一条真实退货开成普通发票，就会被吞进 adjust，金额直接丢；而坏账冲销用 A 前缀 + 负单价，<code>quantity=+1</code>，两个数量条件都没命中。所以规则盯<b>前缀和价格符号</b>，不盯数量。</div></details>
+
+  <details class="q"><summary>GMV 和营收差多少？为什么不能混用？</summary><div class="a">GMV（发货侧毛额）10,631,066.74；退货 −893,979.73；坏账 −11,062.06；净营收 9,726,024.95，差约 90 万。写“年营收”用净额，写“GMV”用毛额；混用等于把退货和坏账算成收入。</div></details>
+
+  <details class="q"><summary>3,958 个编码为什么只有 3,943 个商品？最初怎么判错的？</summary><div class="a">最初用 <code>REGEXP '^[0-9]{5}'</code> 判五位数字，判出 32 个非商品，查完发现错了 17 个：15 个费用/调整码（POST、DOT、M、C2、D、S、B 等）+ 8 个真商品（编码体系不同的 DCGSSGIRL、DCGS0004、PADS 等）+ 9 个废弃无名码。根因是拿编码格式猜业务属性。改成有限可穷举的黑名单后 <code>is_product=1</code> 从 3,926 修正为 3,943，非商品 15。</div></details>
+
+  <details class="q"><summary><code>description</code> 为什么取众数，不取 <code>max()</code>？并列怎么办？</summary><div class="a"><code>description</code> 混了商品名和人工备注，例如 20713 有 668 次 <code>JUMBO BAG OWLS</code>，还有各 1 次的 <code>Found</code>、<code>wrongly coded 23343</code> 等；<code>max()</code> 按字母序会抽到 <code>wrongly marked...</code>，维表变故障日志。众数天然过滤一次性备注（备注频次远低于商品名时成立）。12 个编码同频并列，第二键用字母序会选错 4 个（damages/damaged/ebay 排在商品名前），改成 <code>length(description) desc</code> 后全对；依据是“商品名比备注长”。</div></details>
+
+  <details class="q"><summary><code>variant_cnt</code> 是干嘛的？110 个空名码为什么用编码兜底？</summary><div class="a"><code>variant_cnt = count(distinct description)</code>：1 有 3,203 个、≥2 有 645 个（混备注、众数可能翻车）、0 有 110 个；三数和 3,958。它量化维表可信度，别人质疑时能直接说“哪 645 个需要人看”。110 个无描述码查过全是 <code>adjust</code> 盘亏、<code>price=0</code>，从没卖过，用 <code>stock_code</code> 兜底比填 UNKNOWN 诚实。</div></details>
+
+  <details class="q"><summary><code>LIKE 'gift_0001_%'</code> 哪里错了？<code>REGEXP</code> 里的 <code>\\b</code> 呢？</summary><div class="a"><code>_</code> 在 LIKE 里是单字符通配符，要写 <code>gift\_0001\_%</code>（反斜杠转义），否则会匹配 <code>giftX0001Y20</code>。MySQL 字符串字面量里 <code>\b</code> 是退格符，正则词边界要写 <code>\\b</code>；写错不报错，只是覆盖率掉到 0。两类都是“静默把匹配范围改掉”。</div></details>
+
+  <details class="q"><summary>品类为什么非要用码表，不把这些规则写进 SQL 的 <code>CASE WHEN</code>？</summary><div class="a"><code>case when</code> 的优先级 = 分支物理位置，加词要插对行、调优先级要挪整段、审计“为什么归灯饰”只能回读 SQL；码表里加词是 insert 一行、调优先级是 update 一个整数列、审计能看命中几条；还能建第二套规则，同一条 SQL 出两版对比。码表 <code>pattern</code> 列让每个词自带最佳匹配方式（RING 要词边界防 SPRING/STRING/DURING 133 个误伤，TIN 要两侧边界防 TINY）。</div></details>
+
+  <details class="q"><summary><code>priority</code> 是干什么的？升序和字母序各翻过什么车？</summary><div class="a">一条商品名可能同时命中多个词（<code>CANDLE HOLDER</code> 同时命中 CANDLE 和 CANDLE HOLDER，<code>TEA TIN</code> 同时命中 TIN 与别的词）；没有优先级/去重，JOIN 后一个 stock_code 出多行品类，月度 GMV 重复计算。最终排序 <code>priority desc, length(keyword) desc, keyword</code>：升序时 199 个错位（<code>50'S CHRISTMAS GIFT BAG</code> 被 CHRISTMAS(1) 抢走），字母序时仍错 52 个（PAPER 赢 PARASOL、CAKE 赢 TOWEL、MIRROR 赢 T-LIGHT），长度优先才让核心名词赢修饰词。</div></details>
+
+  <details class="q"><summary>为什么补词看销售额缺口，不看商品数缺口？9 条规则补进去效果多少？</summary><div class="a">首轮 56 条时商品覆盖 52.1%，但销售额只覆盖 63.1%，<code>未分类</code> 是第一大“品类”（36.9%），直接说“包袋第一大”是假话。第二轮按销售额缺口补 9 个词：商品覆盖 52.1→53.6（+1.5 个点），销售额覆盖 63.1→<b>69.4</b>（+6.3 个点），未分类销售额 36.9→<b>30.6</b>。补低价高频品类几乎白干。</div></details>
+
+  <details class="q"><summary>月度 Top5 为什么排除 <code>未分类</code>、为什么保留 2011-12、只用 sale？</summary><div class="a">未分类每月都是第一，排进去等于“我不知道”占一个位置，所以单列不参与排名；2011-12 只有 8 个营业日，但它是全年最关键圣诞季，剔除会丢掉 40.3% 的纸品文具爆发，所以保留并标注天数；只用 sale 因为 GMV 是毛额，cancel/adjust 属净营收口径。</div></details>
+
+  <details class="q"><summary>“2011-12 总额掉了 58%，是不是业务崩了？”</summary><div class="a">不是。2011-12 只有 8 个营业日，GMV 637,808.33，日均 <b>79,726.04</b> 是全年最高；11 月 26 天日均 57,841.03。同一个事实换个分母（天数）结论相反。处理：不剔除、不补数、标注天数。</div></details>
+
+  <details class="q"><summary>匿名客户占多少？为什么两个占比差 9 个点？</summary><div class="a">sale 口径 526,052 行里：匿名 133,319 行（25.34%）只贡献 16.40% 的 GMV（1,743,839.85）；实名 392,733 行（74.66%）贡献 83.60%（8,887,226.89）。差在客单价：匿名单行 13.08 元，实名 22.63 元，前者只有 57.8%，符合 guest checkout 买便宜小件不愿留信息的特征。所以客户分析排除匿名，但报告里必须写“覆盖 83.60% GMV”。</div></details>
+
+  <details class="q"><summary>4,372 和 4,339 差在哪？33 人在哪一步被排除？</summary><div class="a">4,372 是 ODS 里出现过的实名 customer_id 总数；4,339 是 <code>sale</code> 且实名客户数。差的 33 人只出现在撤单/坏账记录里，从没产生有效购买；客户宽表 <code>temp_02</code> 有 <code>where order_type='sale'</code>，他们在第一步就被过滤掉，不会带负金额进入宽表——否则客户数被污染成 4,372。</div></details>
+
+  <details class="q"><summary>“次”为什么必须 <code>count(distinct invoice)</code>？另两种写法错在哪？</summary><div class="a">一张发票平均 25.38 行商品、最多 1,114 行。① <code>count(*)</code> 数的是商品行，392,733 行，把 18,536 单放大 21 倍，复购率接近 100%——数字漂亮且不报错，最危险；② <code>count(distinct dt)</code> 只有 305 个交易日，买 210 单的老客和买 30 单的客户都压成 ≤305，复购率也被压平；③ <code>count(distinct invoice)</code> 才是订单数 18,536。</div></details>
+
+  <details class="q"><summary>cohort 矩阵为什么是三角？78 格 NULL、91 格有值是怎么来的？</summary><div class="a">13 个首购月 cohort，每批从首购月往后最多观察 12 个月，但数据只到 2011-12，越晚的 cohort 能被观察的月数越少（2011-12 只有 n=0）；长表一个客户一个活跃月一行、不补空月，所以有观测的是 91 个格子；13×13=169 格中右下 78 格没有观测，必须保持 NULL，不能插补 0。</div></details>
+
+  <details class="q"><summary>为什么留存均值只拿 10 个 cohort？19.97% 怎么来的？</summary><div class="a">剔除两个不可比的尾：2010-12 是唯一圣诞季首购 cohort，m1=36.61%，比其他批高一倍，是异常不是标杆；2011-12 只有 41 人、8 个营业日，观察不满月。剩下 10 个可比 cohort 的 m1：22.06 / 18.68 / 15.04 / 21.33 / 19.01 / 17.36 / 18.09 / 20.71 / 23.41 / 24.02，均值 <b>19.97%</b>；礼品批发低频，两成人次月回来不算差。</div></details>
+
+  <details class="q"><summary>留存曲线为什么不是单调下降？m2 怎么比 m1 高？</summary><div class="a">自然月 cohort 混入了季节性：2011-03 这批 m1=15.0（4 月淡）、m2=25.2（5 月回暖），回升是月份效应不是客户回流。曲线是“衰减 + 季节波动”的叠加；改进方向是改用“首购后 30/60/90 天”的相对窗口，而不是自然月。</div></details>
+
+  <details class="q"><summary><code>period_diff</code> 的坑是什么？</summary><div class="a"><code>period_diff</code> 只接受 <code>YYYYMM</code> 六位数字、月份 01–12：传 <code>'201113'</code>/<code>'201100'</code> 直接 ERROR 1210；传 <code>'2011-05'</code> 不报错但<b>静默返回 0</b>，这更危险。所以 SQL 里先 <code>replace(ym,'-','')</code>。</div></details>
+
+  <details class="q"><summary><code>max(case when n=k then customer_cnt end)</code> 到底在算什么？为什么不用 <code>sum</code>？</summary><div class="a">不是求最大，是在 <code>group by cohort</code> 后把多行里 n=k 那一行的 <code>customer_cnt</code> 挑出来：case 只在 n=k 时有值，其余 NULL，max 跳过 NULL 得到唯一非空值。裸写 case 会 ERROR 1055（多行并一行，select 位置放不下多个值）。用 sum 也能跑，但重复值会被相加；故意把 2011-03 的 n=0 复制成两行测试：max 给 452，sum 给 904——max 数字异常立刻能发现，sum 永远发现不了。</div></details>
+
+  <details class="q"><summary>RFM 为什么不用 <code>ntile(5)</code>？M 为什么按分位点切？</summary><div class="a"><code>ntile</code> 会把同值切进相邻组：买 1 单的 1,494 人，而每档只有 868 人 → 868 人 1 分、626 人 2 分，纯排序位置差异；R 第 179 天也同值不同分。改用自定义阈值（R 30/90/180/270 天，F 复用五箱，M 用 p20/p40/p60/p80）。M 不能等距：0–280,206 均分五段人数会是 4,322/10/3/2/2，99.6% 挤第一档；分位点切后每档约 868 人。</div></details>
+
+  <details class="q"><summary>RFM 发现的最有价值的一类客户是谁？</summary><div class="a">客户 <b>12346</b>：<code>r=1, f=1, m=5</code>，唯一一单 2011-01-18 消费 77,183.60，之后 325 天没出现。纯 M 排名第 10，看起来是大客户；RFM 一交叉发现是“已经流失的一次性大单”。另一个方向是客户 16446：<code>r=5, f=2, m=5</code>，2 单 168,472.50，末单是数据最后一天——大额仍活跃。RFM 的价值是把“值钱但不再来”的人从金额榜里挑出来，不是分 125 个格子好看。</div></details>
+
+  <details class="q"><summary>10 单以上的 9% 客户贡献 51.31%，所以以后只服务这 391 人？</summary><div class="a">不能这么推。51.31% 是 GMV 占比，人数只占 9.01%；样本只有 13 个月、4,339 个实名有效买家，数据只支持“资源向高频客户倾斜”，不支持“放弃其余 90%”。高客单低频是新客转化来源；低频流失也影响口碑。应分层运营，并向高客单/高潜人群倾斜，而不是二选一。</div></details>
+
+  <details class="q"><summary>怎么证明品类分得对不对？错在哪？</summary><div class="a">用 <code>order by rand(20261208)</code> 固定种子抽 25 个已分类商品人工核对：22 明确正确、1 明确错（<code>BLUE HARMONICA IN BOX</code> 是口琴，被 <code>BOX</code> 抓进收纳）、2 边界（<code>SET 10 CARDS CHRISTMAS BAUBLE</code> 其实是贺卡，<code>DOLLY HONEYCOMB GARLAND</code> 是日常花环）；准确率 22/25 ≈ 88%（宽松 24/25 ≈ 96%）。失败模式是 BOX/TIN/BAG 这类泛词的“容器含义”压过商品本身；已知修法是给泛词加负向条件（<code>\\bbox\\b</code> 排除 <code>in box</code>），收益只有 1/25，记为已知缺陷。</div></details>
+
+  <details class="q"><summary>这个项目里“最静默的错”是哪个？</summary><div class="a">三行坏账被算成 sale：行数 526,052/9,251/1,339 全对，总额 9,726,024.95 也对，只有拆到 sale 与 adjust 的金额才发现 11,062.06 的错位。其它静默风险：优先级写成升序错 199 个、<code>LIKE</code> 未转义范围变大、<code>DECIMAL(2,2)</code> 归零 4 行钱、单键 <code>order by</code> 并列结果不稳定、不设主键灌进 1,800 万行垃圾。唯一会报错的是主键冲突 1062，它拦下过两次。</div></details>
+
+  <div class="no">
+    <b>项目二禁区</b>
+    <ul>
+      <li>“18,536 是正常订单数” → 是 <code>sale</code> 且实名的 <code>count(distinct invoice)</code>；全部发票 25,900。</li>
+      <li>“4,339 是全部客户” → 有效买家；曾出现实名 4,372，匿名未计；覆盖 83.60% GMV。</li>
+      <li>“品类是数据里带的” → 100% 由 65 条规则映射，抽样准确率 88%，未分类占销售额 30.6%。</li>
+      <li>“sale 第一版多了 11,062.06” → 准确说：sale 少 11,062.06、adjust 多（相对正确值差 11,062.06），总额不变。</li>
+      <li>“只服务 391 个高频客户” → 只能说分层倾斜，数据不支持放弃其余 90%。</li>
+      <li>“留存率 19.97% 是整体留存” → 是 10 个可比 cohort 的 m1 均值；右下 78 格是 NULL 不是 0。</li>
+    </ul>
+  </div>
+</section>
+<!-- ================= 项目一 雷达视觉 ================= -->
+<section class="tab" id="p1">
+  <h2>项目一 · 相机-激光雷达-双轴云台跟踪系统</h2>
+  <div class="lead">
+    一句话定位：<b>8 人团队</b>的遥感仪器综合实习整机项目，做“相机 + 激光雷达 → 决策层 → 双轴云台跟踪玩偶”。<b>我只负责相机这一路</b>：厂商 SDK 驱动接入、ROI 4000×1500 配置、22 张棋盘格张正友标定、输出内参 YAML。代码早于集成、标定脚本已丢失，现存最强证据是 <code>picture.yaml</code>（553 字节）、报告数字和 <code>camera_config.py</code> 里的实测记录。
+  </div>
+
+  <div class="toc">
+    <b>本页内容</b>
+    <a href="#p1-map">1 系统全貌与三分线</a>
+    <a href="#p1-hw">2 相机、ROI 与帧率实测</a>
+    <a href="#p1-yaml">3 picture.yaml 逐个字段</a>
+    <a href="#p1-calib">4 张正友标定与畸变模型</a>
+    <a href="#p1-math">5 三个当场可手算的验证</a>
+    <a href="#p1-events">6 四个事件复盘</a>
+    <a href="#p1-script">7 90 秒稿与节奏</a>
+    <a href="#p1-qa">8 追问与禁区</a>
+  </div>
+
+  <h2 id="p1-map">1. 系统全貌与三分线</h2>
+  <div class="flow">
+    <span class="step">相机<br>像素中心 (u,v)</span>
+    <span class="step">激光雷达<br>三维中心 (x,y,z)</span>
+    <span class="arr">→</span>
+    <span class="step">决策层<br>三模式状态机</span>
+    <span class="arr">→</span>
+    <span class="step">pan / tilt 角</span>
+    <span class="arr">→</span>
+    <span class="step">J60 双轴云台<br>执行跟踪</span>
+  </div>
+  <p class="muted small">完整说法是“识别 + 三维定位 + 云台追踪执行”，不要缩成“雷达影像识别系统”。</p>
+  <div class="scroll"><table class="tight">
+    <tr><th style="width:9%">归属</th><th>内容</th></tr>
+    <tr><td><span class="tag me">我的</span></td><td>迈德威视 MV-GE1201C-T-CL 驱动接入（厂商 SDK 取流）、ROI 4000×1500 配置、22 张棋盘格采集、张正友标定、4 参数畸变模型（k3 固定 0）、内参 YAML 输出、采集线程与检测线程分离、区分“未检出”与“未取到图”</td></tr>
+    <tr><td><span class="tag team">队友的</span></td><td>YOLOv8n 训练 / 326 张数据集（228/65/33）/ mAP50 0.994 / ONNX 12.2 MB（姚政远）；Mid-360 UDP 协议解析（祝锦鑫）；滑窗 AABB 目标定位（王宇航）；J60 CAN 驱动与俯仰重力矩补偿（阙祺泰）；坐标变换与状态机（郑捷）；SolidWorks 整机建模（张家溪）；总体架构（马金龙）</td></tr>
+    <tr><td><span class="tag other">团队的</span></td><td>整机联调、三种模式切换、154 s 实测 313,951 包 / 3,013 万点；整机动态跟踪精度没有量化</td></tr>
+  </table></div>
+  <div class="warn"><b>铁律：</b>不是自己动手的，一律说“我们组”。说“我们”不扣分；把队友的活说成“我”的，被追问两层就穿，整份简历可信度归零。</div>
+
+  <h2 id="p1-hw">2. 相机、ROI 与帧率实测</h2>
+  <div class="scroll"><table class="tight">
+    <tr><th>项</th><th>值</th><th>说明</th></tr>
+    <tr><td>相机型号</td><td>迈德威视 <b>MV-GE1201C-T-CL</b></td><td>千兆网工业相机</td></tr>
+    <tr><td>传感器</td><td>Sony IMX226，1/1.7″，像元 <b>1.85 μm</b></td><td>原始分辨率 <b>4000×3000</b>；传感器幅面约 7.4 × 5.55 mm</td></tr>
+    <tr><td>工作 ROI</td><td><b>4000×1500</b>；OffsetX=0，OffsetY=<b>750</b>（垂直居中）</td><td>满宽 4000 列保留，只砍高度；高度从 3000 砍到 1500，正好一半</td></tr>
+    <tr><td>镜头</td><td><b>8 mm</b> 定焦，光圈 F/5.6 锁死，对焦锁死</td><td>yaml 里 <code>lens: 8mm</code>、<code>focus: locked</code>（占位符 your_lens_here 是 12-15 才补的）</td></tr>
+    <tr><td>帧率天花板</td><td><b>9.69 fps</b></td><td>与分辨率无关：连 640×480 也只有 9.69；三档帧率 Low/Mid/High = 4.28 / 6.78 / 9.69（当前 High）</td></tr>
+    <tr><td>满宽改高度</td><td>3000→4.84；2400→4.84；2160→6.61；<b>1800→9.69；1500→9.69</b></td><td>2026-09-15 本人实测，记录在 <code>camera_config.py</code> 文件头</td></tr>
+    <tr><td>其他排除项</td><td>曝光 5–60 ms 不影响帧率；传输包长、防闪烁不影响；<code>iLost=0</code> 不丢包</td><td>所以瓶颈不是曝光/传输，是相机自身读出/接口上限</td></tr>
+    <tr><td>1920×1080 预设</td><td>中央 ROI，横向视野只剩一半</td><td>云台左右跟踪不能用——这也是为什么必须自己配 4000×1500 而不是用预设</td></tr>
+  </table></div>
+  <h3>2.1 为什么 ROI 选 4000×1500，不选 4000×1800 或 4000×3000</h3>
+  <ul>
+    <li><b>保水平大视场</b>：水平视场只由宽度 4000 决定（49.88°），高度砍掉不影响水平搜索范围。</li>
+    <li><b>1800 行和 1500 行帧率相同（都是 9.69）</b>，但 1500 每帧少 <b>20%</b> 数据（(1800−1500)/1800），检测更快；3000 行只有 4.84 fps。</li>
+    <li><b>垂直视场 19.79° 对玩偶跟踪够用</b>；原始 3000 行 → 垂直 FOV 约 35°，大部分是地面/天花板背景，用不上。</li>
+    <li>这是<b>自己测出来的</b>，不是报告规定的——被问“你实测多少”，能报出 9.69 / 9.69 / 6.61 / 4.84 四个数。</li>
+  </ul>
+
+  <h2 id="p1-yaml">3. <code>picture.yaml</code>（553 字节）：现存最硬的证据</h2>
+  <pre><code>board_size: 9x6
+calib_date: '2026-09-10'
+camera_matrix:
+- - 4300.466108764081
+  - 0.0
+  - 2027.0744084772841
+- - 0.0
+  - 4299.610696794318
+  - 768.8731904470484
+- - 0.0
+  - 0.0
+  - 1.0
+camera_model: MV-GE1201C-T-CL
+distortion_coefficients:
+- -0.07984879078194
+- 0.16424159992574003
+- 0.0023076906791795176
+- 0.0022388278466164598
+- 0.0
+distortion_model: pinhole_5param
+focus: locked
+image_height: 1500
+image_width: 4000
+lens: 8mm
+num_images: 22
+resolution: 4000x1500
+rms: 0.9646198742118753
+square_size_m: 0.028</code></pre>
+  <div class="scroll"><table class="tight">
+    <tr><th>字段</th><th>含义 / 报告对应</th></tr>
+    <tr><td><code>board_size: 9x6</code></td><td>棋盘格 <b>9×6 内角点</b>（OpenCV 数内角点，不是 9×6 个格子）；每张图 54 个角点，22 张共 1,188 个观测</td></tr>
+    <tr><td><code>square_size_m: 0.028</code></td><td>方格边长 <b>28.0 mm</b>（米制 0.028）</td></tr>
+    <tr><td><code>calib_date: '2026-09-10'</code></td><td>标定日期；整机集成在 9-21 之后</td></tr>
+    <tr><td><code>camera_model</code></td><td>MV-GE1201C-T-CL</td></tr>
+    <tr><td><code>image_width / image_height</code>、<code>resolution</code></td><td>标定时的图像分辨率 <b>4000×1500</b>，与 ROI 一致（不是 4000×3000）</td></tr>
+    <tr><td><code>camera_matrix</code></td><td>3×3 内参矩阵：第一行 <code>[fx, 0, cx]</code> = [4300.4661, 0, 2027.0744]；第二行 <code>[0, fy, cy]</code> = [0, 4299.6107, 768.8732]；第三行 [0,0,1]</td></tr>
+    <tr><td><code>distortion_coefficients</code></td><td>OpenCV 顺序 <code>[k1, k2, p1, p2, k3]</code> = [−0.079849, 0.164242, 0.002308, 0.002239, <b>0.0</b>]；径向 k1/k2 + 切向 p1/p2，k3 固定 0（4 参数模型）</td></tr>
+    <tr><td><code>distortion_model: pinhole_5param</code></td><td>文件字段名写 5 参数，但第 5 个参数实际是 0；解释时主动说明“名字叫 5param，实际用 4 参数固定 k3=0”，别被字段名问住</td></tr>
+    <tr><td><code>num_images: 22</code></td><td>有效图数 22 张（剔除阈值 1.5 px，本次零剔除）</td></tr>
+    <tr><td><code>rms: 0.9646198742118753</code></td><td>重投影误差 RMS，报告写 <b>0.9646 px</b></td></tr>
+    <tr><td><code>focus: locked</code>、<code>lens: 8mm</code></td><td>对焦锁死、8 mm 定焦；焦距与像元换算 <code>fx × 1.85μm = 7.956 mm</code>，与标称 8 mm 吻合（独立交叉验证）</td></tr>
+  </table></div>
+  <p class="src">报告里另有：平均重投影误差 0.7878 px，最大 1.1318 px（第 6 张），最小 0.4276 px（第 16 张）。yaml 是标定脚本输出后留下的唯一文件，面试可直接打开给面试官看。</p>
+
+  <h2 id="p1-calib">4. 张正友标定与 4 参数畸变模型</h2>
+  <h3>4.1 原理链条（被问“你怎么标的”按这个顺序说）</h3>
+  <ol>
+    <li><b>拍棋盘格</b>：固定相机与棋盘格相对姿态变化，拍多张（这里是 22 张 9×6、方格 28 mm）。棋盘格在世界坐标中是已知平面点 <code>(X, Y, 0)</code>。</li>
+    <li><b>检测角点</b>：每张图找出 54 个内角点（亚像素级）。</li>
+    <li><b>求单应矩阵 H</b>：每张图的像素坐标 ↔ 棋盘格世界坐标（平面）之间有一个 3×3 单应矩阵，张正友 2000 的经典方法用至少 3 张不同姿态的图、利用旋转向量正交约束解出内参。</li>
+    <li><b>分解内参</b>：从各张 H 解出 <code>K = [[fx,0,cx],[0,fy,cy],[0,0,1]]</code> 和每张图的外参 R,t。</li>
+    <li><b>估畸变</b>：加入径向 k1,k2,k3 与切向 p1,p2，当完整 5 参数不稳定时把 k3 固定为 0，只用 k1,k2,p1,p2。</li>
+    <li><b>评估</b>：把世界坐标按 <code>R,t → K → 畸变</code> 投回像素，和实际检测角点比较；所有角点、所有图的均方根误差就是 <b>RMS 重投影误差 0.9646 px</b>。单张误差 &gt;1.5 px 的图剔除（本次没有）。</li>
+    <li><b>输出 YAML</b>：<code>picture.yaml</code> 交付给决策层（不是由我在集成代码里读）。</li>
+  </ol>
+  <div class="warn"><b>不要说的两件事：</b>① <code>RMS 0.9646 px</code> 不是“平均误差 0.9646”，是 RMS；② 标定脚本已经被删（只剩 yaml、报告与数字），不要说“回去给你看标定代码”，可以说“代码随实习环境删了，YAML 和报告数字在；算法和每一步怎么做的我能讲”。</div>
+
+  <h3>4.2 为什么固定 k3=0：过拟合的四条证据</h3>
+  <ul>
+    <li><b>放开 5 参数时 k3 冲到 1.02</b>，与真实镜头不符；而 <b>k1 只有 −0.08</b>（−0.07985），本来畸变就小。</li>
+    <li><b>实拍边缘检查</b>：用同一镜头拍图看边缘，畸变肉眼很小，不像 k3=1.02 那么严重。</li>
+    <li><b>固定 k3=0 回算，RMS 基本不变</b>：多估一个高阶项没有实质改善，说明那 1.02 是拟合噪声。</li>
+    <li><b>样本数</b>：22 张图估 5 个畸变参数，高阶项 k3 对噪声和边缘点分布极敏感、与低阶项共线；用先验换稳定性，4 参数够用。</li>
+  </ul>
+  <p class="muted small">备注：相机标定问题里 22 张图并不算少，但 k3 是五次方高阶项，约束最弱；所以回答时把“22 张估 5 参数容易过拟合”与“k3 冲到 1.02 + 实拍没这么大 + 固定后 RMS 不变”三条一起说，不要只凭张数。</p>
+
+  <h2 id="p1-math">5. 三个当场可手算的验证（最容易加分的部分）</h2>
+  <h3>5.1 水平/垂直视场角</h3>
+  <pre><code>水平 FOV = 2 · atan( (4000/2) / fx ) = 2 · atan(2000 / 4300.4661) = 2 · atan(0.46507) = 49.88°
+垂直 FOV = 2 · atan( (1500/2) / fy ) = 2 · atan( 750 / 4299.6107) = 2 · atan(0.17443) = 19.79°
+
+独立验证 1：8 mm 镜头 + 1/1.7″ 传感器（像元 1.85 μm×4000 列 = 7.4 mm 宽），
+            FOV ≈ 2·atan(3.7/8) ≈ 49.6°；与标定算出的 49.88° 吻合
+独立验证 2：fx × 像元 = 4300.4661 × 1.85 μm = 7.956 mm ≈ 标称 8 mm</code></pre>
+  <p class="muted small">注意：水平 FOV 用的是半宽 2000 px，垂直是半高 750 px（1500 行的一半），不是 1500。</p>
+
+  <h3>5.2 RMS 换算成角度：为什么说“余量 8 倍”</h3>
+  <pre><code>atan(0.9646198742 / 4300.4661) = atan(0.00022430) = 0.01285° ≈ 0.013°
+系统要求 0.1°
+余量 = 0.1 / 0.01285 ≈ 7.78 倍（口语说“约 8 倍”/“8 倍以上”）
+另一种口径：1 px 偏差 ≈ atan(1/4300) = 0.0133°，0.1° 约对应 7.5 px</code></pre>
+  <div class="lead"><b>标准句：</b>“RMS 0.9646 像素，在 4300 的焦距下折合约 0.013 度，系统要求 0.1 度，余量约 8 倍。行业里工业标定 0.5–1 像素是常规水平。”</div>
+
+  <h3>5.3 fx/fy/cx/cy 的异常检查</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>检查</th><th>数值</th><th>结论</th></tr>
+    <tr><td>fx 与 fy 差</td><td>4300.4661 − 4299.6107 = <b>0.86 px</b></td><td>差 0.02%，说明像元正方、标定稳定</td></tr>
+    <tr><td>cx 距图心</td><td>2027.0744 − 2000 = <b>27.07 px</b>（≈0.36°）</td><td>主点不要求等于几何中心</td></tr>
+    <tr><td>cy 距图心</td><td>768.8732 − 750 = <b>18.87 px</b>（≈0.25°）</td><td>镜头主点本来就不在传感器几何中心，属正常；不要叫“影像中心”</td></tr>
+    <tr><td>kx 量级</td><td>k1=−0.08，k2=0.16，p1/p2 约 0.002</td><td>畸变很小，进一步支持 k3=0</td></tr>
+  </table></div>
+
+  <h2 id="p1-events">6. 四个事件复盘（面试故事都在这里）</h2>
+
+  <h3>6.1 第一次标定 cy=1597：主点跑到画面外</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>环节</th><th>内容</th></tr>
+    <tr><td>现象</td><td>第一次标定 <b>cy = 1597</b>，而图像高度只有 1500——主点跑到画面外，数值不可能是真主点</td></tr>
+    <tr><td>成因（现场确认）</td><td>相机原始 4000×3000，自定义 ROI 4000×1500 时 <b>SDK 实际只返回原图上半幅 1500 行</b>（OffsetY=0 的效果）。标定主点仍按原图 3000 高的中心 y=1500 落在<b>上半幅的下边缘</b>；只有半幅参与约束，估计继续外跑到 1597。<b>1597 是失效标定的输出，不是真实主点</b></td></tr>
+    <tr><td>处理</td><td>把 ROI 改成垂直居中 <b>OffsetY=750</b>，重拍重标；cy 落到 <b>768.8732</b>，距图心 750 只差 18.87 px</td></tr>
+    <tr><td>为什么差 19 px 不奇怪</td><td>镜头主点本来就不在传感器几何中心；19 px / 4300 ≈ 0.25°，完全正常</td></tr>
+    <tr><td>教训 / 被追问“怎么避免”</td><td>ROI 改了必须在新分辨率下重标；不能拿出厂 4000×3000 的内参直接用，主点坐标随裁切改变。SDK 的 ROI 行为要先用一张已知图验证（上下边缘是否真取到了），不要只看参数写没写</td></tr>
+  </table></div>
+  <div class="warn"><b>表述边界：</b>“SDK 自定义 ROI 给的是上半幅”是你在现场操作中确认的事实；能解释“cy 为什么超过图高、后来为什么回到 768.87”。不要编造“SDK 默认截取上半部分”这种官方文档说法；就说“我实测发现它返回的是上半幅”。</div>
+
+  <h3>6.2 k3=1.02：过拟合的发现过程</h3>
+  <p>见 §4.2。面试顺序：先按 5 参数放开 → k3 跑到 <b>1.02</b>，而 k1 只有 −0.08 → 实拍边缘畸变很小 → 固定 k3=0 再算，RMS 基本不变 → 采用 4 参数模型。标准句：“22 张图估不出五个畸变参数，多估就是过拟合；这是用先验换稳定性。”</p>
+
+  <h3>6.3 ROI 与帧率：选择 1500 的证据</h3>
+  <p>见 §2.1。被问“为什么不是 1800”，答：<b>帧率一样都是 9.69，1500 单帧少 20% 数据、检测更快，垂直视场 19.79° 够用。</b>如果被追问 1500 是不是报告要求：答“是我实测后的选择，记录在 camera_config.py”。</p>
+
+  <h3>6.4 集成断点：fx=1000 没接上 4300（最值钱的“洞”）</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>发现</th><th>证据（code.zip 的 20 个自有 py 文件）</th></tr>
+    <tr><td>主程序传参</td><td><code>main.py:101</code> 显式传 <code>fx=1000.0, fy=1000.0, cx=2000.0, cy=750.0</code>：<b>cx/cy 改对了</b>（4000×1500 的图心 2000/750），<b>fx/fy 没改</b></td></tr>
+    <tr><td>决策层默认</td><td><code>decision.py:40</code> 默认 <code>fx=1000.0, fy=1000.0, cx=640.0, cy=360.0</code>，注释写“相机内参，来自相机组标定”——值是 720p 占位值</td></tr>
+    <tr><td>全项目搜索</td><td>搜 <code>yaml / yml / camera_matrix / undistort</code> → 除厂商 <code>mvsdk.py</code> 外<b>零命中</b></td></tr>
+    <tr><td>参数名陷阱</td><td><code>--calibrate</code> 是<b>电机零点标定</b>（<code>motor.start(calibrate=True)</code>），不是相机标定</td></tr>
+    <tr><td>发现方式</td><td>写 README 整理交付物时，想确认内参有没有被用上，去读了 <code>main.py</code> 和 <code>decision.py</code>，才发现传的是 fx=1000</td></tr>
+  </table></div>
+  <p><b>后果有多大（实测换算，不是拍脑袋）：</b></p>
+  <div class="scroll"><table class="tight c4">
+    <tr><th>像素偏差</th><th class="n">真内参 fx=4300</th><th class="n">代码 fx=1000</th><th class="n">放大倍数</th></tr>
+    <tr><td>10 px</td><td class="n">0.133°</td><td class="n">0.573°</td><td class="n">4.30×</td></tr>
+    <tr><td>50 px</td><td class="n">0.666°</td><td class="n">2.862°</td><td class="n">4.29×</td></tr>
+    <tr><td>100 px</td><td class="n">1.332°</td><td class="n">5.711°</td><td class="n">4.29×</td></tr>
+    <tr><td>500 px</td><td class="n">6.632°</td><td class="n">26.565°</td><td class="n">4.01×</td></tr>
+    <tr><td>1000 px</td><td class="n">13.091°</td><td class="n">45.000°</td><td class="n">3.44×</td></tr>
+  </table></div>
+  <p>小角度近似下就是 4300 / 1000 ≈ <b>4.3 倍</b>；大角度 tan 非线性使倍数降到 3.44。代码注释里自己写着：<code># 现场标定值 0.1 rad ≈ 100 像素 ≈ 5.7°（fx/fy=1000 时）</code>——<b>死区和增益是按 fx=1000 调出来的</b>。0.1 rad 在 1000 下是 100 px（5.7°），在 4300 下是 431 px；换真内参，死区 0.1 rad 要改成约 0.023 rad，增益也要重调，还要重新上机验证。</p>
+  <div class="no">
+    <b>标准答法（三句）</b>
+    <p>“我没参与整机联调，集成是另一位同学做的。交付后核对代码才发现，<code>main.py:101</code> 用的还是 <code>fx=fy=1000</code> 的占位值，没有读取我标定出的 4300.4661；同一像素偏差换算角度会被放大约 4.3 倍。我发现时已经过了集成收尾，而且死区和增益是按 1000 调的，改内参不是改一个数，需要重调并重新上机验证，所以没动，写进了报告。”</p>
+    <p><b>禁止说：</b>“我的标定用于像素→角度换算、构成视觉闭环”“标定结果已经用在整机上”“我当时就提出来了”——一条都不成立或不真实。</p>
+  </div>
+  <p><b>为什么这条反而加分：</b>它证明你会读别人的代码、知道内参错了会怎样、敢说自己项目的缺口。但必须是“<b>我后来核对代码发现的</b>”。</p>
+
+  <h2 id="p1-script">7. 90 秒稿（317 字，约 95 秒）</h2>
+  <div class="card">
+    <p>遥感仪器综合实习的整机项目，八人一组，做相机加激光雷达驱动云台跟踪。<b>我负责相机这一路</b>：驱动接入、ROI 配置、内参标定，输出内参文件。</p>
+    <p>三件事。相机在本机 SDK 上接入，分辨率改成 ROI 4000×1500。拍 22 张棋盘格做标定，畸变只取四个参数、<b>k3 固定为 0</b>——22 张估不出五个，多估就是过拟合。RMS 重投影误差 <b>0.9646 像素</b>。</p>
+    <p>这个误差折合 <b>0.013 度</b>，系统要求 <b>0.1 度</b>，余量八倍。视场角反算 <b>49.88 度</b>，和 8 毫米镜头规格吻合。</p>
+    <p>局限是团队项目，我只做相机一端，整机跟踪精度报告没量化，我不能替它下结论。另外我后来核对代码才发现，决策层用的还是 <b>fx=1000</b> 占位值，没接上 4300，换算角度会放大 4.3 倍——接口没打通，到交付都没修。</p>
+  </div>
+  <div class="scroll"><table class="tight">
+    <tr><th>8 个数字</th><th>位置</th></tr>
+    <tr><td>八人</td><td>① 定位</td></tr>
+    <tr><td>ROI 4000×1500</td><td>② 动作</td></tr>
+    <tr><td>22 张（补 9×6）</td><td>② 动作</td></tr>
+    <tr><td>RMS 0.9646 px</td><td>② 末句</td></tr>
+    <tr><td>k3 = 0</td><td>② 动作</td></tr>
+    <tr><td>FOV 49.88°</td><td>③ 硬结论</td></tr>
+    <tr><td>0.013° vs 0.1°</td><td>③ 首句</td></tr>
+    <tr><td>fx=1000 没接</td><td>④ 局限与洞</td></tr>
+  </table></div>
+  <p class="muted small">节奏：① “我负责相机这一路”后停半秒（划界）；② “0.9646 像素”后停一拍再说折合 0.013 度；③ “我后来核对集成代码才发现”前停一下（全稿最值钱）。60 秒保底版见 <code>项目一-90秒稿.md</code>。</p>
+
+  <h2 id="p1-qa">8. 高频追问（先答，再点开）</h2>
+
+  <details class="q"><summary>你在团队里具体做了什么？用一句话说清边界。</summary><div class="a">8 人整机项目中我负责相机这一路：用厂商 SDK 把 MV-GE1201C-T-CL 接入，配置 4000×1500 ROI（垂直居中 OffsetY=750），拍 22 张 9×6 棋盘格做张正友标定，采用 4 参数畸变模型（k3 固定 0），输出内参 YAML（RMS 0.9646 px，视场角 49.88°×19.79°）。YOLO、雷达、云台、状态机、整机联调都不是我做的；我后来核对集成代码发现了 fx=1000 的问题。</div></details>
+
+  <details class="q"><summary>相机出厂不是有内参吗？为什么要重标？</summary><div class="a">出厂/上次标定是针对 4000×3000 全画幅的；我裁成 4000×1500，主点 cy 从原图中心 1500 变成 750，fx/fy 也随像元裁切/缩放口径要重新确认。内参不是相机固有不变的，它依赖分辨率与 ROI 原点，必须在新分辨率下重标。</div></details>
+
+  <details class="q"><summary>张正友标定的原理？为什么至少三张不同姿态？</summary><div class="a">棋盘格角点在世界坐标里是已知平面点 (X,Y,0)，每张图的像素坐标与平面世界坐标有一个 3×3 单应矩阵 H。H 的两列对应旋转矩阵的列，利用旋转向量正交且模为 1 的约束，至少 3 张不同姿态能把内参解出来（张正友把闭合解当初值，再用最大似然优化内参、畸变、外参）。一张图约束不够，姿态太相似会退化。</div></details>
+
+  <details class="q"><summary>22 张、9×6、28.0 mm 这些数怎么来的？</summary><div class="a">棋盘格内角点 9×6（54 个角点），方格 28.0 mm（yaml <code>square_size_m: 0.028</code>），拍 22 张不同姿态，覆盖画面中部和上下边缘；按单张重投影误差 &gt;1.5 px 剔除坏图，本次零剔除。22×54 = 1,188 个角点观测。</div></details>
+
+  <details class="q"><summary>为什么只取 4 个畸变参数？k3=1.02 为什么不可能是真畸变？</summary><div class="a">完整是 k1,k2,k3（径向）+ p1,p2（切向）。放开 5 参数时 k3 冲到 1.02，但 k1 只有 −0.08（本来畸变很小）、实拍画面边缘畸变肉眼很小、固定 k3=0 后 RMS 基本不变——三条证据说明 k3 是过拟合；22 张图对五次高阶项约束弱，多估不稳。所以 k3 固定 0，用 k1,k2,p1,p2 四参数。</div></details>
+
+  <details class="q"><summary>RMS 0.9646 px 算好吗？怎么算出来的？</summary><div class="a">把所有棋盘格角点按 K、畸变、R,t 投回图像，与实际检测角点求误差的均方根。0.9646 px 是亚像素级；工业标定 0.5–1 px 常规；平均 0.7878，最大 1.1318（第 6 张），最小 0.4276（第 16 张）。关键不是“小于 1 px”，而是换算成角度只 0.013°，系统要 0.1°，余量约 8 倍。</div></details>
+
+  <details class="q"><summary>为什么留了 8 倍余量还值得说？</summary><div class="a">因为系统要求是角度误差 0.1°，不是像素误差；不同焦距下同一像素偏差对应角度不同。我的 0.013° 只覆盖“标定 + 像素→角度”这一段，不含云台机械、雷达、检测框误差；整机跟踪精度没有量化。这句话能防止面试官把 0.013° 误当成整机精度。</div></details>
+
+  <details class="q"><summary>49.88° 怎么算的？为什么它能证明标定没跑偏？</summary><div class="a">水平 2·atan(2000/4300.4661)=49.88°，垂直 2·atan(750/4299.6107)=19.79°。8 mm 镜头配 1/1.7″ 传感器理论水平约 50°，且 fx×1.85 μm≈7.956 mm≈8 mm，两条独立来源都对上——如果 fx 或图像宽高用错，FOV 会明显偏。</div></details>
+
+  <details class="q"><summary>fx 和 fy 差多少？主点距图心 27/19 px 说明标定偏了吗？</summary><div class="a">fx=4300.4661、fy=4299.6107，差 0.86 px（0.02%），很一致。cx=2027.0744 比图心 2000 偏 27.07 px（0.36°），cy=768.8732 比 750 偏 18.87 px（0.25°）。镜头主点本来就不在传感器几何中心，这个量级正常；不要叫“影像中心”，术语是主点。</div></details>
+
+  <details class="q"><summary>cy=1597 是怎么回事？为什么后来是 768.87？</summary><div class="a">第一次自定义 ROI 4000×1500 时，SDK 实际返回原图上半幅 1500 行。标定的主点仍按原图 3000 高的中心 y=1500，正好是上半幅下边缘；只有半幅参与约束，估计继续外跑到 1597——这不是真主点，是失效标定输出。后来把 ROI 改成垂直居中 OffsetY=750，重拍重标，cy=768.8732，距图心约 19 px，正常。</div></details>
+
+  <details class="q"><summary>为什么 ROI 是 4000×1500？1500 和 1800 帧率一样，为什么不选 1800？</summary><div class="a">任务是水平大视场 49.88°，垂直用不到 3000 行。实测满宽 4000：3000→4.84、2400→4.84、2160→6.61、1800→9.69、1500→9.69 fps。1800 与 1500 帧率同为 9.69，但 1500 单帧少 20% 数据、检测更快；垂直视场 19.79° 够用。帧率天花板本身是 9.69 fps（连 640×480 也 9.69），曝光 5–60 ms、包长、防闪烁都不影响，iLost=0。</div></details>
+
+  <details class="q"><summary>为什么不用 1920×1080 预设？</summary><div class="a">1920×1080 预设是中央 ROI，横向只覆盖原图中间一半，水平视野砍半，云台左右跟踪会看不到目标；必须自己配满宽 4000 的 ROI。</div></details>
+
+  <details class="q"><summary>SDK 接入这一块有什么可讲的？</summary><div class="a">用厂商 SDK 枚举设备、打开相机、配置 ROI（宽 4000、高 1500、OffsetX=0、OffsetY=750）、取流；工程上做了采集线程与检测线程分离，避免相机取流阻塞检测；状态上区分“未检出目标”与“未取到图像”（掉线/取流失败），否则上层会把“没图”当“没目标”处理。具体帧率实测就是上面那组数。</div></details>
+
+  <details class="q"><summary>fx=1000 的事你怎么发现的？为什么没修？</summary><div class="a">整理交付物写 README 时，我想确认内参有没有被用上，读 <code>main.py</code> 和 <code>decision.py</code>，发现 <code>main.py:101</code> 传 fx=fy=1000、cx=2000、cy=750，<code>decision.py:40</code> 默认还是 640×360 的 720p 占位值；全项目搜 yaml/camera_matrix/undistort 零命中。没修：已经过集成收尾，而且死区和增益按 fx=1000 调（注释 0.1 rad≈100 px≈5.7°），换真内参要重调死区/增益并重新上机验证，风险大于收益，写进报告。</div></details>
+
+  <details class="q"><summary>“死区、增益按 1000 调”是什么意思？换成 4300 要改什么？</summary><div class="a">像素偏差转角度用 atan(Δpx/fx)。fx 从 1000 换到 4300，同一像素偏差角度缩小到约 1/4.3；原来 0.1 rad 对应 100 px，现在 0.1 rad 对应约 431 px（方向相反：同样 100 px 只有约 0.023 rad）。所以死区要从 0.1 rad 改到约 0.023 rad，云台增益也要重新整定，否则响应变慢/抖动，必须上机重测。</div></details>
+
+  <details class="q"><summary>如果内参错了，整机会怎样？为什么说“不报错”？</summary><div class="a">决策层按 fx=1000 算角度：目标偏 100 px 会算成 5.7°，实际只有 1.3°，云台会过冲/振荡或响应过度；中心附近还能靠增益压住，边缘 tan 非线性压不住。程序不会报错——内参只是一个数，坐标系照样能算，只会在画面里慢慢偏，看起来像“跟踪不稳”。这就是我先核代码的原因。</div></details>
+
+  <details class="q"><summary>整机的动态跟踪精度是多少？</summary><div class="a">不知道，也不能替它下结论：整机跟踪精度报告没有量化。我能报的只有相机内参与像素→角度换算误差 0.9646 px / 0.013°，不含检测框误差、雷达定位、云台机械与状态机延迟。被追问就直说“这项没有实测数据”。</div></details>
+
+  <details class="q"><summary>YOLO 那部分你做了吗？326 张、mAP 0.994 怎么回事？</summary><div class="a">没参与。YOLOv8n 训练、326 张数据集（228/65/33）、mAP50 0.994、ONNX 12.2 MB 都是姚政远做的；我们组用 YOLOv8n 做单类检测，mAP50 0.994 只能说明这个固定场景下可用，样本少、IoU 0.5 宽松，不代表泛化好。我负责的是给它提供标定后的图像和像素→角度换算的参数。mAP50-95 没报过，被问就说不清楚/没测。</div></details>
+
+  <details class="q"><summary>你为什么选 4 参数而不是 5 参数，有什么理论依据？</summary><div class="a">径向畸变模型里 k3 是 r^6 高阶项，对噪声最敏感、对中低畸变的实际镜头贡献很小；当 k3 放开就到 1.02、而 k1=−0.08，同时实拍边缘看不出大畸变、固定 k3=0 后 RMS 基本不变，说明它在拟合噪声。这是偏差-方差权衡：少一个参数换稳定性，4 参数模型对本镜头足够。不是所有镜头都该丢 k3，广角/鱼眼另说。</div></details>
+
+  <details class="q"><summary>如果让你重新做一次，会改什么？</summary><div class="a">① 集成前把内参读取做成接口约定（例如启动时断言 <code>abs(fx-4300)&lt;1</code>，或从 yaml 读），不让硬编码占位值过联调；② ROI 改动后加一个自动断言：检测到的图像尺寸/ROI 与标定分辨率一致、cy 在图像内；③ 拍标定板时记录每张姿态覆盖区域，确认上下边缘都有图；④ 多拍几组（不同距离/角度）并做 k3 敏感性对比，把“为什么舍 k3”写成可复现记录。</div></details>
+
+  <div class="no">
+    <b>项目一禁区（一条都不许出现）</b>
+    <ul>
+      <li>“我训练了 YOLOv8n / 做了 326 张数据集 / mAP 0.994” → 都是姚政远的，说“我们组”。</li>
+      <li>“标定结果已用在整机 / 决策层直接使用 / 构成视觉闭环” → <code>main.py:101</code> 是 fx=1000，没接。</li>
+      <li>“我参与了整机联调” → 集成是别人做的，问状态机就穿。</li>
+      <li>“图心 cx/cy” → 术语是<b>主点</b>。</li>
+      <li>“雷达影像识别系统” → 完整是“识别 + 三维定位 + 云台追踪执行”。</li>
+      <li>“0.9646 px 是平均误差” → 是 RMS。</li>
+      <li>“k1=0.03 / RMS 0.966 / 张定友” → 正确：k1=−0.08、0.9646、张正友。</li>
+    </ul>
+  </div>
+</section>
+<!-- ================= 自我介绍 ================= -->
+<section class="tab" id="talk">
+  <h2>自我介绍与项目开场</h2>
+  <div class="lead">用法：<b>先背 A1（90 秒自我介绍）；项目被点到时用 B 的 30 秒版开口，对方接话再展开 90 秒版。</b>【X】按真实到岗天数/月数填；没填之前不要开口背。</div>
+
+  <h3>A1 · 90 秒版（主用，277 字，约 83 秒）</h3>
+  <div class="card">
+    <p>面试官您好，我叫李浩，武汉大学遥感科学与技术专业 2023 级，2027 届，求职方向是数据开发，也能做数据分析。我主要用 Python 做数据处理链路，用 MySQL 做数仓；遥感背景让我能做栅格数据，也做得了业务表。</p>
+    <p>项目上做过三个：603 景 Sentinel-2 影像的武汉 13 个区、九年 NDVI 统计，产出 117 行区年表；54 万行英国零售订单的 MySQL 数仓，做清洗、对账和客户留存；课程实习负责工业相机的驱动接入和标定。</p>
+    <p>我的习惯是结果能复算、账要对得上，也知道哪些结论数据不支持。每周可到岗【X】天，能连续实习【X】个月。谢谢。</p>
+  </div>
+
+  <h3>A2 · 30 秒版（HR 初面 / 群面开场）</h3>
+  <div class="card"><p>您好，我是李浩，武汉大学遥感科学与技术 2023 级，2027 届。做过 603 景卫星影像的 Python 处理链路，产出 117 行区县统计表；也做过 54 万行零售订单的 MySQL 数仓清洗、对账与客户分析。熟悉 Python 和 SQL。</p></div>
+
+  <h2>三项目 30 秒 / 90 秒（与简历同序）</h2>
+
+  <h3>B1 · 武汉 NDVI 区县统计（项目三）</h3>
+  <p><span class="tag">30 秒</span></p>
+  <div class="card"><p>我用 Sentinel-2 影像做武汉 13 个区、2016 到 2024 年的区级 NDVI 表。603 景整景下载要 600 GB，我用签名和 COG Range 只读武汉窗口，再做去云、基准修正、200 米重投影和逐年合成，最后按区界聚合，产出 117 行 11 列。</p></div>
+  <p><span class="tag">90 秒</span></p>
+  <div class="card">
+    <p>这个项目回答的不是武汉总体绿不绿，而是<b>哪个区在变绿、变了多少</b>。我用 Sentinel-2 双星 L2A，选了 2016 到 2024 每年夏季，STAC 检索到 <b>603 景</b>。</p>
+    <p>整景下载约 600 GB，不现实，所以我用 SAS 签名和 COG Range 只读武汉窗口；再完成 SCL 去云、产品基准修正、200 米重投影和逐年中值合成，按 13 区边界做掩膜聚合。</p>
+    <p>结果是一张 <b>13 区乘 9 年、117 行、11 列</b>的表。2016 到 2023，中心 7 区平均涨 <b>0.085</b>，远城 6 区涨 <b>0.052</b>；全市总量没有单调趋势，2024 年三个区覆盖率不足，不参与趋势判断。</p>
+    <p>最值钱的是整条链路自己跑通，而且知道哪些结论不能下。</p>
+  </div>
+  <p class="muted small">展开追问时补：每 tile 取云量最低 4 景、每年合成 21–24 景；2024 三区是武昌 78.7% / 洪山 83.3% / 新洲 90.4%；中心城区 7 区 +0.085 vs 远城 +0.052。</p>
+
+  <h3>B2 · 英国零售订单数仓与客户分析（项目二）</h3>
+  <p><span class="tag">30 秒</span></p>
+  <div class="card"><p>英国礼品电商 54 万行订单流水，我用 MySQL 建 ODS、DWD、DIM 三层，去掉 5,268 行重复、把订单分成销售、取消、调整三类并做金额对账，再用 65 条关键词码表补出品类，最后做了 RFM 分层和 cohort 留存。</p></div>
+  <p><span class="tag">90 秒</span></p>
+  <div class="card">
+    <p>这是英国礼品电商 54 万行流水，原始表有重复、撤单、坏账和大量空客户 ID。我用 MySQL 建 ODS、DWD、DIM 三层，去重后 <b>536,642 行</b>，把订单分成销售、取消、调整三类并做金额对账。</p>
+    <p>数据没有品类，最后用 <b>65 条关键词码表</b>补出品类，产出月度 GMV Top5。纸品文具全年 <b>32.5%</b> 销售额集中在 12 月前 8 天，包袋 8 月占 25%，灯饰 11 月见顶。</p>
+    <p>客户侧，<b>18,536 笔实名订单对应 4,339 个有效买家</b>；10 单以上的 <b>9.01%</b> 客户贡献 <b>51.31%</b> GMV，次月留存均值 19.97%。</p>
+    <p>项目最重要的是发现<b>不报错的错</b>：金额、订单分类、品类规则、留存口径，任何一步静默错了，报表都正常。</p>
+  </div>
+
+  <h3>B3 · 雷达视觉一体化跟踪系统（项目一，课程实习）</h3>
+  <p><span class="tag">30 秒</span></p>
+  <div class="card"><p>8 人组的整机项目，我负责相机这一路：驱动接入、ROI 配成 4000×1500、拍 22 张棋盘格做内参标定，重投影误差 0.9646 像素，折合 0.013 度，系统要求 0.1 度。</p></div>
+  <p><span class="tag">90 秒</span></p>
+  <div class="card">
+    <p>遥感仪器综合实习的整机项目，八人一组，做相机加激光雷达驱动云台跟踪。<b>我负责相机这一路</b>：驱动接入、ROI 配置、内参标定，输出内参文件。</p>
+    <p>三件事。相机在本机 SDK 上接入，分辨率改成 ROI 4000×1500。拍 22 张棋盘格做标定，畸变只取四个参数、<b>k3 固定为 0</b>——22 张估不出五个，多估就是过拟合。RMS 重投影误差 <b>0.9646 像素</b>。</p>
+    <p>这个误差折合 <b>0.013 度</b>，系统要求 <b>0.1 度</b>，余量八倍。视场角反算 <b>49.88 度</b>，和 8 毫米镜头规格吻合。</p>
+    <p>局限是团队项目，我只做相机一端，整机跟踪精度报告没量化，我不能替它下结论。另外我后来核对代码才发现，决策层用的还是 <b>fx=1000</b> 占位值，没接上 4300，换算角度会放大 4.3 倍——接口没打通，到交付都没修。</p>
+  </div>
+
+  <h2>C. 三句保命话（被问到不认识的问题时）</h2>
+  <div class="card">
+    <ol>
+      <li><b>不是我做的</b>：“这块是组里另一位同学负责的，我没有参与联调，我只说我负责的相机这一段。”</li>
+      <li><b>数字没记住</b>：“具体数我要回去看表，能确定的是 0.9646 像素折合 0.013 度，余量约八倍。”</li>
+      <li><b>结论别越界</b>：“这个数据支持区级横向比较，不支持说全市总体在变绿。”</li>
+    </ol>
+  </div>
+  <h2>D. 三条不能说</h2>
+  <div class="no">
+    <ul>
+      <li>不说“我训练了 YOLOv8n / 326 张 / mAP 0.994”（姚政远的工作）。</li>
+      <li>不说“标定结果已经用于整机 / 决策层直接使用”（<code>main.py:101</code> 是 fx=1000）。</li>
+      <li>不说“我参与了系统联调”。</li>
+    </ul>
+  </div>
+  <h2>E. 自检</h2>
+  <ul>
+    <li>自我介绍里出现 <b>3 个项目 + 2 个能力（Python 链路、MySQL 数仓）+ 到岗时间</b>。</li>
+    <li>每个项目 90 秒版的数字，逐一对得上数字速查。</li>
+    <li>“然后、接着、就是”出现超过 3 次，重讲一遍。</li>
+    <li>语速：90 秒稿 320 字左右，正常语速 3.3 字/秒；超过 105 秒就砍修饰语，不砍数字。</li>
+  </ul>
+</section>
+
+<!-- ================= 抽题自测 ================= -->
+<section class="tab" id="quiz">
+  <h2>抽题自测与考前一页纸</h2>
+  <div class="lead">
+    这一页只做一件事：<b>把手册里的折叠题当抽题箱</b>。点右下角“随机一题”，会跳到任意项目的一道 <code>Q</code> 题并展开；先自己答，再对照答案。也可以用顶部搜索框输关键词（如 <code>period_diff</code>、<code>coverage</code>）跳转。
+  </div>
+
+  <h2>考前 10 分钟只看这 12 条</h2>
+  <div class="scroll"><table class="tight">
+    <tr><th>#</th><th>一句话</th></tr>
+    <tr><td>1</td><td>三项目顺序：武汉 NDVI（栅格管道）→ 英国零售数仓（SQL/口径）→ 雷达视觉（相机标定，边界要清）。</td></tr>
+    <tr><td>2</td><td>NDVI：603 是索引；每 tile 取云量最低 4 景，年合成 <b>21–24 景</b>；9 年。</td></tr>
+    <tr><td>3</td><td>NDVI：SAS 签名约 1 小时；原始 href 存表、读时现签；<code>quote(href, safe="")</code>。</td></tr>
+    <tr><td>4</td><td>NDVI：2022-01-25 baseline 04.00，DN +1000；先判 0 再减；2022 均值 0.326→0.503。</td></tr>
+    <tr><td>5</td><td>NDVI：区界 GCJ-02 偏东 522 m / 南 266 m；先 <code>_geo.py</code> 转 WGS-84，再 <code>transform_geom</code> 到 32650。</td></tr>
+    <tr><td>6</td><td>NDVI：117×11；2016 面积加权 0.4672（等权 0.3300、bbox 0.5050 都错）；2016→2023 中心 +0.085 / 远城 +0.052；2024 武昌 78.67% / 洪山 83.35% / 新洲 90.37% 不进趋势。</td></tr>
+    <tr><td>7</td><td>零售：541,910 → 去重 5,268 → 536,642；sale 526,052 / cancel 9,251 / adjust 1,339；净额 9,726,024.95；GMV 10,631,066.74。</td></tr>
+    <tr><td>8</td><td>零售：坏账 3 行 A 前缀、quantity=+1、单价负，第一版数量规则漏掉；sale 少 11,062.06（算成 10,620,004.68）。</td></tr>
+    <tr><td>9</td><td>零售：18,536 是 sale 且实名 <code>count(distinct invoice)</code>；4,339 有效买家（曾实名 4,372，多 33 个只撤单/坏账）；匿名占行 25.34%、金额 16.40%。</td></tr>
+    <tr><td>10</td><td>零售：65 条品类规则；<code>priority desc, length(keyword) desc, keyword</code>；未分类占销售额 30.6%；抽样准确率 88%。</td></tr>
+    <tr><td>11</td><td>雷达：8 人，我只做相机；4000×1500（OffsetY=750）；22 张 9×6，方格 28.0 mm；k1=−0.08，k3=0；RMS 0.9646 px；fx 4300.4661 / fy 4299.6107；cx 2027.0744 / cy 768.8732。</td></tr>
+    <tr><td>12</td><td>雷达：0.9646 px → 0.013°，系统 0.1°，余量约 8 倍；FOV 49.88°×19.79°；集成 <code>main.py:101</code> 还是 fx=1000，放大 4.3 倍；是后来核代码发现的，没参与联调。</td></tr>
+  </table></div>
+
+  <h2>跨项目 12 题快测（新题，不在各项目页里）</h2>
+  <details class="q"><summary>1. 三个项目各自“最静默的一步”是什么？各用一个具体数字说明。</summary><div class="a">NDVI：区界是 GCJ-02 直接套 WGS-84，整体偏东 522 m、南 266 m，程序不报错，13 个区全错位；或并集掩膜，13 个区同数、8,582 km²“看着对”。零售：三行 A 坏账被算成 sale，三类行数全对，只有 sale 金额少 11,062.06；或优先级升序错 199 个。雷达：fx=1000 占位没接 4300，程序不报错，角度全放大 4.3 倍。</div></details>
+  <details class="q"><summary>2. 三个项目各有一个“不能直接对比/不能直接下结论”的地方，分别是什么？</summary><div class="a">NDVI：九年不是同一批样本（景数、覆盖、月份构成都不同），2024 三区低覆盖，跨年差小于 0.03 不解释；零售：2011-12 只有 8 个营业日，cohort 右下 78 格 NULL，留存是自然月口径混入季节性；雷达：只负责相机一端，0.013° 只是标定换算误差，不含云台/检测，不能当整机精度。</div></details>
+  <details class="q"><summary>3. 如果面试官只给你 30 秒问“你会什么 SQL”，你挑哪三处讲？</summary><div class="a">① 窗口函数：<code>row_number() over (partition by ... order by ...)</code> 用在商品众数、品类优先级、月度 Top5、国家众数四处；② 条件聚合 + <code>max(case when n=k ...)</code> 做 cohort 行转列，并知道 <code>sum</code> 遇重复会错；③ <code>count(distinct invoice)</code> 与 <code>count(*)</code> 的区别，一张发票平均 25.38 行所以不能数行。</div></details>
+  <details class="q"><summary>4. 两个 Python 项目里，你怎么保证“结果能复算”？</summary><div class="a">NDVI：索引表（ODS）落盘、输出 tif 固定网格/压缩、结果表独立重算 39 组零差异、面积对 8,569 km²、东湖负值与 p2 物理校验；零售：每层有对账块（541,910−5,268=536,642；三类行数金额；adjust=−11,062.06），脚本 drop 重建可重复执行。</div></details>
+  <details class="q"><summary>5. NDVI 项目里“200 m”和“每 tile 4 景”这两个取舍，共同逻辑是什么？</summary><div class="a">都是“统计目标决定精度/数据量，不为不用到的东西付成本”。目标是区级年均值：200 m 相对 10 m 不改变区级均值（单景 10m vs 20m 均值只差 0.002），但后续内存/重投影/合成量降两个数量级；4 景已能让中值剔单景异常，8 景代价翻倍收益小。两者都在“够用”处停，且在局限里交代代价（2 景退化、200 m 未做地形校正）。</div></details>
+  <details class="q"><summary>6. 三个项目里你都用到了“先看数据再设计”，各举一处。</summary><div class="a">NDVI：先扫 2015–2024 每年景数，发现 2015 为 0 才定 9 年；读窗 10m/20m/100m/200m 实测耗时决定 200m。零售：体检 13 项（描述最长 36 字符否决 VARCHAR(16)、0.001 单价否决 DECIMAL(2)、8 列重复 5,268 决定 DISTINCT 粒度）；写码表前先验证首词是颜色尺寸；3,958 编码用黑名单而不是正则。雷达：实测满宽各高度的帧率，才在 1800/1500 同为 9.69 时选 1500。</div></details>
+  <details class="q"><summary>7. 如果面试官问“你最大的缺点/失败经历”，用项目里哪件事答？</summary><div class="a">用“并集掩膜”或“fx=1000”答都可以，但落点要在“怎么发现 + 怎么防止”。示例：NDVI 把 13 个区一起传进 <code>geometry_mask</code>，得到并集，面积 8,582 km² 看着特别对，后来发现 13 个区数字完全一样才回头查；之后改成每区单独掩膜，并坚持看“分区结果是否互不相同”的检查。或 fx=1000：交付后主动核集成代码才发现，教训是接口要有断言，不能靠口头交接。</div></details>
+  <details class="q"><summary>8. 为什么说你的项目“像数据工程而不是课程作业”？</summary><div class="a">有分层（索引表=ODS、明细/中间结果、结果表=ADS）、有质量校验（行数/金额/物理约束）、有幂等与重试（drop 重建、签名缓存、429 退避、tif 已存在跳过）、有边界与局限清单；不是“跑出图就算”。原数据是没有主键、空值、重复、坏账的脏流水与远程 PB 级栅格，不是干净 CSV。</div></details>
+  <details class="q"><summary>9. 两个项目都说“复算/对账”，各自最硬的一条对账等式是什么？</summary><div class="a">零售：<code>541,910 − 5,268 = 536,642</code>；三类行数 <code>526,052 + 9,251 + 1,339 = 536,642</code>；金额 <code>10,631,066.74 − 893,979.73 − 11,062.06 = 9,726,024.95</code>。NDVI：13 区掩膜面积合计 8,581.9 km² ≈ 武汉 8,569；有效面积 8,459–8,582（2024 低覆盖 8,212）；39 组独立重算零差异。</div></details>
+  <details class="q"><summary>10. 如果对方只记住你一句话，你希望是哪句？</summary><div class="a">“我做过一条从远程卫星影像到可查询区县表的完整数据管道，也做过 54 万行脏订单的 MySQL 分层与对账；我的习惯是先定口径、再算数，并且能说清哪些结论数据不支持。”</div></details>
+  <details class="q"><summary>11. 到岗时间怎么答？被问“你能实习多久”呢？</summary><div class="a">按真实情况答：每周可到岗 X 天、可连续 X 个月、最快哪天到岗。不要为了拿 offer 报做不到的天数；如果与课程冲突，直接说可到岗的固定几天。数字先问清自己（课表/导师），不要临场编。</div></details>
+  <details class="q"><summary>12. 面试前最后一小时你做什么？</summary><div class="a">不刷新知识：过一遍数字速查的 12 条易错 + 三个 90 秒稿各念一遍（出声）+ 打开 <code>picture.yaml</code> 看一眼真实值 + 想好“我的/队友的/后来发现的”三条边界。不再看新题。</div></details>
+
+  <div class="ok">
+    <b>使用建议（不催，只给方法）</b>
+    <ul>
+      <li><b>通勤/排队</b>：点“随机一题”，答不出再展开；每次 3–5 题。</li>
+      <li><b>面试前一晚</b>：只看“数字速查 → 易错 12 处 → 考前一页纸”，不翻长文。</li>
+      <li><b>被问住</b>：不要编，按“这块不是我做的 / 具体数我回去查 / 这个结论数据不支持”三句保命话接。</li>
+      <li><b>发现手册与代码不一致</b>：以仓库代码和原始 CSV 为准，回来改手册。</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<div id="fab">
+  <button class="ghost" id="toggleAll" type="button">展开本页</button>
+  <button id="rand" type="button">随机一题</button>
+</div>
+
+<footer>
+  依据 <code>D:/Develop/data-job</code> 仓库源码与记录整理（2026-12-15）：<code>project3-ndvi/src</code> 11 个脚本、<code>project2-orders/sql</code> 7 个 SQL、<code>interview/项目一-材料/picture.yaml</code> 与事实卡；数字以原始 CSV / 源码为准。<br>
+  单文件 HTML，可离线打开；折叠题先自答再展开。
+</footer>
+
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('#tabs button'));
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.tab'));
+  function showTab(id, keepScroll){
+    secs.forEach(function(s){ s.classList.toggle('on', s.id === id); });
+    tabs.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === id); });
+    if(!keepScroll){ window.scrollTo({top:0, behavior:'auto'}); }
+    resetFind();
+  }
+  tabs.forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.getAttribute('data-t')); });
+  });
+
+  // 随机一题：从所有 details.q 中抽一条，切到所属 tab、展开、滚动、闪一下
+  var pool = Array.prototype.slice.call(document.querySelectorAll('details.q'));
+  var rand = document.getElementById('rand');
+  rand.addEventListener('click', function(){
+    if(!pool.length) return;
+    var d = pool[Math.floor(Math.random() * pool.length)];
+    var sec = d.closest('section.tab');
+    if(sec) showTab(sec.id, true);
+    d.open = true;
+    requestAnimationFrame(function(){
+      d.scrollIntoView({behavior:'smooth', block:'center'});
+      d.classList.remove('flash');
+      void d.offsetWidth;
+      d.classList.add('flash');
+    });
+  });
+
+  // 展开 / 收起当前页所有折叠
+  var toggle = document.getElementById('toggleAll');
+  toggle.addEventListener('click', function(){
+    var sec = document.querySelector('section.tab.on');
+    if(!sec) return;
+    var ds = Array.prototype.slice.call(sec.querySelectorAll('details'));
+    var anyClosed = ds.some(function(d){ return !d.open; });
+    ds.forEach(function(d){ d.open = anyClosed; });
+    toggle.textContent = anyClosed ? '收起本页' : '展开本页';
+  });
+
+  // 当前页查找：只在 details / .card / pre / table 里找，回车跳下一处
+  var find = document.getElementById('find');
+  var info = document.getElementById('findinfo');
+  var hits = [], idx = -1, lastQ = '';
+  function resetFind(){
+    hits = []; idx = -1; lastQ = '';
+    info.textContent = '';
+  }
+  function currentMatches(q){
+    var sec = document.querySelector('section.tab.on');
+    if(!sec) return [];
+    var els = Array.prototype.slice.call(sec.querySelectorAll('details, .card, pre, table'));
+    return els.filter(function(el){
+      return el.textContent.toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  function jump(){
+    var q = find.value.trim().toLowerCase();
+    if(!q){ resetFind(); return; }
+    if(q !== lastQ){ hits = currentMatches(q); idx = -1; lastQ = q; }
+    if(!hits.length){ info.textContent = '未找到'; return; }
+    idx = (idx + 1) % hits.length;
+    var el = hits[idx];
+    if(el.tagName === 'DETAILS'){ el.open = true; }
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    info.textContent = (idx + 1) + ' / ' + hits.length;
+  }
+  find.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); jump(); }
+  });
+
+  // 支持用 #p3 / #p2 / #p1 / #talk / #quiz 直接打开某个页签
+  var h = (location.hash || '').replace('#', '');
+  var hs = h ? document.getElementById(h) : null;
+  if(hs && hs.classList.contains('tab')){ showTab(h, true); }
+})();
+</script>
+</body>
+</html>
