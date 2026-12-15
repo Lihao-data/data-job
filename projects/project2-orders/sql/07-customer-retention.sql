@@ -54,6 +54,7 @@ with temp_01 as (
     from temp_06
     group by customer_id
 ),cohort as (
+        -- replace去掉日期中间的-,然后再相减,这样我们
         select a.customer_id,a.ym,b.first_ym,
                period_diff(replace(a.ym,'-',''), replace(b.first_ym,'-','')) as n
         from temp_06 a
