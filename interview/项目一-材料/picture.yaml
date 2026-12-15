@@ -21,7 +21,7 @@ distortion_model: pinhole_5param
 focus: locked
 image_height: 1500
 image_width: 4000
-lens: your_lens_here
+lens: 8mm
 num_images: 22
 resolution: 4000x1500
 rms: 0.9646198742118753
