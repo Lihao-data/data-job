@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三项目复习手册 · 李浩</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1b1d21; --muted:#5b6472;
+    --line:#e4e7ec; --accent:#165d8c; --accent-soft:#e8f1f8;
+    --warn:#9a4a12; --warn-bg:#fdf3e7; --ok:#1c6b4a; --ok-bg:#e9f5ef;
+    --no:#9b2c2c; --no-bg:#fbecec;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.75;
+  }
+  header{
+    background:var(--card); border-bottom:1px solid var(--line);
+    padding:18px 16px 0; position:sticky; top:0; z-index:10;
+  }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 16px; }
+  header .wrap{ padding:0; }
+  h1{ font-size:19px; margin:0 0 2px; letter-spacing:.5px; }
+  .sub{ margin:0 0 12px; color:var(--muted); font-size:13px; }
+  nav{ display:flex; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  nav button{
+    appearance:none; border:0; background:none; cursor:pointer;
+    font:inherit; font-size:14px; color:var(--muted);
+    padding:9px 12px 10px; border-bottom:2.5px solid transparent; white-space:nowrap;
+  }
+  nav button.on{ color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  main{ max-width:920px; margin:0 auto; padding:16px 16px 90px; }
+  section.tab{ display:none; }
+  section.tab.on{ display:block; }
+  h2{ font-size:17px; margin:22px 0 8px; padding-left:9px; border-left:4px solid var(--accent); }
+  h3{ font-size:15px; margin:18px 0 6px; color:var(--accent); }
+  p{ margin:7px 0; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:12px 14px; margin:10px 0;
+  }
+  .lead{
+    background:var(--accent-soft); border:1px solid #cfe2f2; border-radius:10px;
+    padding:12px 14px; margin:10px 0;
+  }
+  .warn{ background:var(--warn-bg); border:1px solid #f1d9bd; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .no{ background:var(--no-bg); border:1px solid #eec7c7; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .ok{ background:var(--ok-bg); border:1px solid #c5e3d4; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .tag{
+    display:inline-block; font-size:12px; padding:1px 7px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent); margin-right:6px; vertical-align:1px;
+  }
+  .tag.bad{ background:var(--no-bg); color:var(--no); }
+  .tag.mid{ background:var(--warn-bg); color:var(--warn); }
+  code{
+    font-family:Consolas,"SFMono-Regular",Menlo,monospace; font-size:13px;
+    background:#eef1f5; padding:1px 5px; border-radius:4px;
+  }
+  table{ width:100%; border-collapse:collapse; background:var(--card); margin:8px 0 12px; font-size:14px; }
+  th,td{ border:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top; }
+  th{ background:#f0f3f7; font-weight:600; }
+  td.n,th.n{ text-align:right; white-space:nowrap; }
+  table.tight td, table.tight th{ padding:5px 8px; font-size:13.5px; }
+  .scroll{ overflow-x:auto; margin:8px 0 12px; }
+  .scroll table{ margin:0; }
+  ol,ul{ margin:6px 0; padding-left:22px; }
+  li{ margin:4px 0; }
+  details{
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:0 12px; margin:7px 0;
+  }
+  details[open]{ background:#fbfdff; }
+  summary{
+    cursor:pointer; padding:9px 0; font-weight:600; list-style:none;
+    display:flex; gap:8px; align-items:flex-start;
+  }
+  summary::-webkit-details-marker{ display:none; }
+  summary::before{ content:"▸"; color:var(--accent); flex:0 0 auto; transition:transform .15s; }
+  details[open] summary::before{ transform:rotate(90deg); }
+  details .a{ padding:0 0 10px 20px; color:#2a2f37; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:640px){
+    body{ font-size:14.5px; }
+    .grid{ grid-template-columns:1fr; }
+    th,td{ padding:6px 7px; }
+  }
+  #rand{
+    position:fixed; right:16px; bottom:18px; z-index:20;
+    border:0; border-radius:999px; padding:11px 17px; cursor:pointer;
+    background:var(--accent); color:#fff; font:inherit; font-size:14px; font-weight:600;
+    box-shadow:0 4px 14px rgba(22,93,140,.28);
+  }
+  .flash{ animation:flash 1.1s ease; }
+  @keyframes flash{ 0%{ background:#fff7cf; } 100%{ background:var(--card); } }
+  footer{ color:var(--muted); font-size:12.5px; text-align:center; padding:18px 12px 0; }
+  .k{ font-weight:700; color:var(--accent); }
+  .muted{ color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>三项目复习手册</h1>
+    <p class="sub">李浩 · 2027届 · 数据开发 / 数据分析 · 记不清时翻，不用逐字背</p>
+    <nav id="tabs">
+      <button data-t="quick" class="on">数字速查</button>
+      <button data-t="p3">项目三 NDVI</button>
+      <button data-t="p2">项目二 零售数仓</button>
+      <button data-t="p1">项目一 雷达视觉</button>
+      <button data-t="talk">自我介绍与开场</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 数字速查 ============ -->
+<section class="tab on" id="quick">
+  <h2>三项目数字速查</h2>
+  <p class="muted">先看这一页。数字记错比忘词严重；下面每个数都能在对应项目页找到上下文。</p>
+
+  <h3>项目三 · 武汉 NDVI 区县统计</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td>影像</td><td>Sentinel-2 L2A 双星：2A <b>323</b> 景 + 2B <b>280</b> 景 = <b>603</b> 景（2016–2024，每年 6–9 月，云量 &lt;20%）</td></tr>
+    <tr><td>tile</td><td>49RGP / 49RGQ / 50RKU / 50RKV / 50RLU / 50RLV，共 <b>6</b> 个</td></tr>
+    <tr><td>每年合成</td><td>每 tile 云量升序取前 4 景 → <b>21–24 景/年</b>（2016–2023 共 168–192 景）</td></tr>
+    <tr><td>数据量</td><td>整景下载约 <b>600 GB</b>；SAS 签名约 <b>1 小时</b>过期，原始 href 存表、读时现签</td></tr>
+    <tr><td>网格</td><td>EPSG:32650，<b>200 m</b>，<b>689×797</b>；读窗：10 m 31.8 s / 20 m 17.2 s / 100 m 15.4 s / 200 m 18.5 s</td></tr>
+    <tr><td>基准变更</td><td><b>2022-01-25</b> 起 baseline 04.00，DN +1000；2022 均值 <b>0.326 → 0.503</b></td></tr>
+    <tr><td>坐标</td><td>区界 GCJ-02 直接套 WGS84 → 偏东约 <b>522 m</b>、偏南约 <b>266 m</b></td></tr>
+    <tr><td>结果表</td><td><b>13 区 × 9 年 = 117 行 × 11 列</b></td></tr>
+    <tr><td>趋势</td><td>2016→2023：中心 7 区 <b>+0.085</b>，远城 6 区 <b>+0.052</b>；江岸最高 <b>+0.123</b>，新洲唯一负值 <b>−0.018</b></td></tr>
+    <tr><td>全市总量</td><td>2019 谷底 <b>0.441</b>，2023 峰值 <b>0.517</b>，<b>无单调趋势</b></td></tr>
+    <tr><td>2024 覆盖率</td><td>武昌 <b>78.7%</b> / 洪山 <b>83.3%</b> / 新洲 <b>90.4%</b>，该年不进趋势判断</td></tr>
+    <tr><td>2016 全市均值</td><td>13 区等权 0.3300（错） / <b>面积加权 0.4672（唯一正确）</b> / bbox 全图 0.5050（错）</td></tr>
+    <tr><td>校验</td><td>39 组区×年独立重算零差异；13 区面积合计约 8,400–8,600 km²（武汉 8,569 km²）；东湖 NDVI 全负；东湖 p2 稳定 −0.23 ~ −0.40</td></tr>
+  </table></div>
+
+  <h3>项目二 · 英国零售订单数仓</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td>原始数据</td><td>UCI Online Retail II，2010-12-01 ~ 2011-12-09，<b>541,910 行 × 8 列</b></td></tr>
+    <tr><td>去重</td><td>八列完全相同重复 <b>5,268</b> 行 → DWD <b>536,642</b> 行</td></tr>
+    <tr><td>发票/订单</td><td>ODS 全部发票 <b>25,900</b>；<code>sale</code> 且实名订单 <b>18,536</b>（<code>count(distinct invoice)</code>）</td></tr>
+    <tr><td>客户</td><td>曾出现实名客户 <b>4,372</b>；有效买家 <b>4,339</b>；差 <b>33</b> 人只撤单/坏账</td></tr>
+    <tr><td>实名/匿名</td><td>实名 <b>392,733</b> 行，匿名 <b>133,319</b> 行（行占 25.34%，金额占 16.40%）</td></tr>
+    <tr><td>订单三分类</td><td>销售 <b>526,052</b> 行 / 取消 <b>9,251</b> / 调整 <b>1,339</b>；三类净额 <b>9,726,024.95</b>；GMV <b>10,631,066.74</b></td></tr>
+    <tr><td>静默 bug</td><td>第一版按 <code>quantity&lt;0</code> 判调整，<code>sale</code> 金额多 <b>11,062.06</b>；三行 <code>A</code> 前缀坏账冲销 <code>quantity=+1</code>、单价 −11062.06</td></tr>
+    <tr><td>建表体检</td><td>描述最长 36 字符（<code>VARCHAR(16)</code> 砍 95.81%）；4 行单价 0.001 → <b>DECIMAL(14,4)</b>；<code>customer_id</code> 空 135,080（24.93%）；数量负 10,624 行</td></tr>
+    <tr><td>维表</td><td><code>dim_product</code> <b>3,958</b> 个 stock_code；<code>dim_category_rule</code> <b>65</b> 条规则</td></tr>
+    <tr><td>复购五档</td><td>1 单：1,494 人 / 34.43% / 6.91%；2 单：835 / 19.24% / 8.30%；3–4 单：895 / 20.63% / 13.53%；5–9 单：724 / 16.69% / 19.95%；<b>10+ 单：391 / 9.01% / 51.31%</b></td></tr>
+    <tr><td>cohort</td><td>13 个首购月 × m0–m12，13×14；有观测 91 格，<b>78 格 NULL</b>；10 个可比 cohort m1 均值 <b>19.97%</b>；2010-12 的 36.61% 是圣诞季异常；2011-12 只有 8 天</td></tr>
+    <tr><td>品类</td><td>抽样 25 个约 <b>88%</b> 正确；未分类占销售额 <b>30.6%</b>；商品覆盖 53.6% / 销售额覆盖 69.4%</td></tr>
+    <tr><td>业务结论</td><td>1–4 月厨房餐具，5–11 月包袋，12 月纸品文具；包袋 8 月占 25.0%；灯饰 11 月 15.1%；纸品文具 12 月前 8 天占当月 40.3%、全年 32.5%</td></tr>
+    <tr><td>反直觉</td><td>首饰 299 个商品销售额占比 0.4%；包袋 153 个商品占 10.8% 排第一</td></tr>
+  </table></div>
+
+  <h3>项目一 · 雷达视觉一体化跟踪系统</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td>团队</td><td><b>8 人</b>；我负责相机这一路：驱动接入、ROI 配置、内参标定</td></tr>
+    <tr><td>相机</td><td>迈德威视 MV-GE1201C-T-CL，Sony IMX226，1/1.7″，像元 1.85 μm；原始 4000×3000</td></tr>
+    <tr><td>ROI</td><td><b>4000×1500</b>（OffsetX=0，OffsetY=750 垂直居中）；镜头 8 mm 定焦，F/5.6 锁死</td></tr>
+    <tr><td>标定</td><td><b>22 张</b>，棋盘格 <b>9×6 内角点</b>，方格 <b>28.0 mm</b>；张正友法；4 参数畸变，<b>k3 固定为 0</b></td></tr>
+    <tr><td>内参</td><td>fx <b>4300.4661</b> / fy <b>4299.6107</b>（差 0.86 px）；cx <b>2027.0744</b> / cy <b>768.8732</b>（图心 2000 / 750）</td></tr>
+    <tr><td>畸变</td><td>k1 −0.07985，k2 0.16424，p1 0.00231，p2 0.00224，k3 = 0</td></tr>
+    <tr><td>RMS</td><td><b>0.9646 px</b>（均值 0.7878；最大 1.1318；最小 0.4276）</td></tr>
+    <tr><td>角度误差</td><td>折合 <b>0.013°</b>；系统要求 <b>0.1°</b>；余量 <b>8 倍</b></td></tr>
+    <tr><td>视场角</td><td><b>49.88° × 19.79°</b>（2·atan(2000/4300.4661)、2·atan(750/4299.6107)）</td></tr>
+    <tr><td>集成断点</td><td>决策层用 <b>fx=1000</b> 占位值，没接 4300；同一像素偏差角度放大 <b>4.3 倍</b></td></tr>
+    <tr><td>帧率实测</td><td>天花板 <b>9.69 fps</b>；3000→4.84 / 2400→4.84 / 2160→6.61 / <b>1800→9.69 / 1500→9.69</b></td></tr>
+    <tr><td>失效标定</td><td>第一次 cy=<b>1597</b>（图高仅 1500）；ROI 改居中重标后 cy 回到 768.87</td></tr>
+  </table></div>
+
+  <div class="warn">
+    <b>易错提醒：</b>是 <code>RMS 0.9646</code>，不是 0.966/0.9663；是 <code>k1 −0.08</code> 不是 0.03；是 <b>张正友</b>，不是张定友；是 <b>主点</b>，不说“图心/影像中心”。
+  </div>
+</section>
+
+<!-- ============ 项目三 ============ -->
+<section class="tab" id="p3">
+  <h2>项目三 · 武汉 NDVI 区县统计</h2>
+
+  <div class="lead">
+    <b>一句话：</b>不是回答“武汉总体绿不绿”，而是用 Sentinel-2 影像把“城市在变绿”拆成 <b>13 个区 × 9 年</b> 可比较的区级时间序列，并说清哪些结论不能下。
+  </div>
+
+  <div class="card">
+    <span class="tag">输入</span>Microsoft Planetary Computer STAC 分发的 Sentinel-2 L2A 公开影像，B04 红、B08 近红外、SCL 场景分类。<br>
+    <span class="tag">处理</span>只读目标窗口 → SCL 去云 → BOA offset 修正 → NDVI → 200 m 网格 → 逐年中值合成 → 区界掩膜聚合。<br>
+    <span class="tag">输出</span>武汉市 13 区、2016–2024 年区级 NDVI 年度统计表，<b>117 行 × 11 列</b>。<br>
+    <span class="tag">工具</span>Python（rasterio / numpy / pandas / matplotlib）、Planetary Computer STAC API、COG HTTP Range。
+  </div>
+  <p class="muted">NDVI = (近红外 − 红) / (近红外 + 红) = (B08 − B04) / (B08 + B04)，大致 −1 到 1，植被越密通常越高。</p>
+
+  <h3>数据与范围</h3>
+  <table class="tight">
+    <tr><th>项</th><th>内容</th></tr>
+    <tr><td>影像</td><td>Sentinel-2 L2A，2A 323 景 + 2B 280 景 = <b>603 景</b>；2016–2024，每年 6–9 月</td></tr>
+    <tr><td>检索条件</td><td>云量 <b>&lt;20%</b>（脚本 <code>01_scene_index.py</code> 的实际阈值，不是 10%）</td></tr>
+    <tr><td>范围</td><td>bbox <code>[113.69, 29.96, 115.09, 31.37]</code>，覆盖武汉及周边；6 个 tile</td></tr>
+    <tr><td>区界</td><td>阿里 DataV 13 区 GeoJSON，GCJ-02 → 转换后再用</td></tr>
+    <tr><td>输出网格</td><td>EPSG:32650，200 m，689 × 797 像元</td></tr>
+  </table>
+
+  <h3>七步处理链路</h3>
+  <ol>
+    <li><b>STAC 检索</b>：每年 6–9 月、云量 &lt;20%，9 年共检索 <b>603 景</b>（这是索引，不是全部参与合成）。</li>
+    <li><b>按 tile 选景</b>：每个 tile 按云量升序取前 <b>4</b> 景，6 个 tile → 每年最多 24 景，实际 <b>21–24 景/年</b>。</li>
+    <li><b>签名与读窗</b>：表里只存原始 <code>href</code>，读时再换 SAS 签名（约 1 小时有效）；rasterio <code>window</code> 只读武汉窗口。</li>
+    <li><b>去云</b>：SCL 剔除 0、1、3、8、9、10、11，保留 2、4、5、6、7。</li>
+    <li><b>BOA offset 修正</b>：2022-01-25 起 baseline 04.00，DN 整体 +1000；顺序必须是“<b>判 <code>DN==0</code> → 减 1000 → 算 NDVI</b>”。</li>
+    <li><b>重投影与合成</b>：统一到 200 m 网格，逐年 <code>nanmedian</code>；2 景时退化为均值，至少 3 景才能剔单景异常。</li>
+    <li><b>区级聚合</b>：区界转像素行列，逐区生成掩膜；统计有效像元、面积、覆盖率、NDVI 均值 / P10 / P50 / P90、水体占比。</li>
+  </ol>
+
+  <h3>三个必须会讲的技术坎</h3>
+
+  <div class="card">
+    <b>坎一：600 GB 不可能全下</b>
+    <ul>
+      <li>单景 L2A 近 1 GB（B04 单波段约 240 MB），603 景全下约 600 GB。</li>
+      <li>做法：先查 STAC 拿原始 <code>href</code> → 读时现签 SAS → COG 分块读只取目标经纬度窗口。</li>
+      <li>坑：签名地址约 <b>1 小时过期</b>，不能存表；必须原始地址存表、读时现签。</li>
+      <li>效果：单景从约 240 MB 降到数 MB 级。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <b>坎二：2022 年产品基准变更</b>
+    <ul>
+      <li>2022-01-25 起 ESA 对 L2A 启用 processing baseline 04.00，DN 整体 +1000。</li>
+      <li>不修正：水体真实 DN 约 54 会变成 1054，NDVI 从负值被抬到 0 附近；2022–2024 三年全市均值会凭空掉到 0.33 左右。</li>
+      <li>修正顺序：<b>先判 <code>DN==0</code>（nodata）→ 再减 1000 → 最后算 NDVI</b>。反过来水面 54−1000=−946 会被当坏值删掉。</li>
+      <li>修正后：2022 年均值 <b>0.326 → 0.503</b>。</li>
+      <li>验证：东湖中心九年 NDVI 全为负（−0.006 至 −0.102），p2 稳定在 −0.23 至 −0.40，符合水体物理约束。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <b>坎三：区界坐标与掩膜</b>
+    <ul>
+      <li>DataV GeoJSON 是 <b>GCJ-02</b>，直接套 WGS84 影像会整体<b>偏东约 522 m、偏南约 266 m</b>，13 个区全部错位，而且程序不报错。</li>
+      <li>另一个坑：把 13 个区<b>一次性</b>传进掩膜函数，得到的是并集——数字算出 214,544 格 × 0.04 = <b>8,582 km²</b>，和武汉实际 8,569 km² 几乎一样，看起来特别对，但它只回答了“全市有多少格”，没回答“每个区有多少格”。</li>
+      <li>正确做法：<b>逐区掩膜、逐区统计</b>，每个区都要有一行，少一行能直接暴露。</li>
+    </ul>
+  </div>
+
+  <h3>两个常被追问的取舍</h3>
+  <table class="tight">
+    <tr><th>问题</th><th>答</th></tr>
+    <tr><td>为什么 200 m，不用 10 m</td><td>实测读窗 10 m 31.8 s、200 m 18.5 s，只差约 1.7 倍——<b>瓶颈是每景固定签名和头信息开销，不是像素数</b>；200 m 省的是后续重投影、合成的内存与时间，区级年均值不需要 10 m。</td></tr>
+    <tr><td>为什么每 tile 只取 4 景</td><td>试过 8 景，耗时约翻倍（约 30 分钟/年），中值去异常的边际收益很小；2 景时 <code>nanmedian</code> 退化为均值，云影会直接压低当年 NDVI，所以 <b>4 景是质量与耗时的折中</b>。</td></tr>
+  </table>
+
+  <h3>结果与口径</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>指标</th><th>值</th></tr>
+    <tr><td>主交付</td><td>117 行 × 11 列（13 区 × 9 年）；一行 = 一个区的一年</td></tr>
+    <tr><td>11 列（表内顺序）</td><td><code>adcode</code> / <code>district</code> / <code>year</code> / <code>ndvi_p10</code> / <code>ndvi_p50</code> / <code>ndvi_p90</code> / <code>px</code> / <code>area_km2</code> / <code>ndvi_mean</code> / <code>water_share</code> / <code>coverage</code></td></tr>
+    <tr><td>中心城区 7 区</td><td>2016→2023 平均 <b>+0.085</b></td></tr>
+    <tr><td>远城区 6 区</td><td>2016→2023 平均 <b>+0.052</b></td></tr>
+    <tr><td>单区极值</td><td>江岸最高 <b>+0.123</b>；新洲唯一负值 <b>−0.018</b></td></tr>
+    <tr><td>全市总量</td><td>2019 谷底 0.441，2023 峰值 0.517，<b>无单调趋势</b>（年际波动与不确定性同量级）</td></tr>
+    <tr><td>2024 低覆盖</td><td>武昌/洪山/新洲覆盖率 <b>78.7% / 83.3% / 90.4%</b>，这三区该年不进趋势判断</td></tr>
+    <tr><td>面积</td><td><code>area_km2 = px × 0.04</code>（200 m 格 = 0.04 km²）</td></tr>
+  </table></div>
+
+  <div class="warn">
+    <b>三个“全市均值”只能用一个：</b>2016 年 13 区等权 0.3300（错，江汉 29 km² 与黄陂 2249 km² 同权）／<b>面积加权 0.4672（唯一正确的“武汉市均值”）</b>／bbox 全图像元 0.5050（错，含市界外约 59% 的农田山林）。
+  </div>
+
+  <h3>局限（主动说）</h3>
+  <ul>
+    <li>200 m 网格，<b>未做地形校正与大气再处理</b>；L2A 是地表反射率产品，但不是为本研究重新做大气反演。</li>
+    <li>各年有效覆盖 78.7%–100%，景数和云掩膜质量不完全一致。</li>
+    <li><code>water_share</code> 只适合区内横向排序，不代表水面面积：硚口汉江宽 150–200 m，不足一个 200 m 格，水陆混合像元会让该列在 0–18 格之间翻转。</li>
+    <li>高绿度区存在 NDVI 饱和效应；涨幅与基期绿度成反比只能描述，<b>不能证明</b>是绿化政策造成的。</li>
+    <li>跨年绝对值差异小于 0.03 时不做解释。</li>
+  </ul>
+
+  <h3>高频追问（点开看答案）</h3>
+  <details><summary>为什么用 Sentinel-2，不用 Landsat？</summary><div class="a">双星 5 天重访、10 m 原生分辨率，且有 SCL 云分类；L2A 已做地表反射率，适合区级年度合成。</div></details>
+  <details><summary>为什么不用 GEE？</summary><div class="a">GEE 更省事，但我想自己走完签名、COG 分块读、重投影、缺失值合成和聚合，这是数据开发链路本身。</div></details>
+  <details><summary>为什么只取 6–9 月？</summary><div class="a">武汉植被季相差异大，跨季节合成会把物候变化混进年际变化；只用夏季，年份之间才可比。</div></details>
+  <details><summary>603 景是全部参与合成吗？</summary><div class="a">不是。603 是 9 年检索索引；每年按 6 个 tile 各取最多 4 景，实际 21–24 景/年，2016–2023 共 168–192 景。</div></details>
+  <details><summary>为什么用中值，不用均值？</summary><div class="a">均值会被单景云影和异常值拉偏；中值更稳健。2 景时中值退化为均值，所以至少凑 3 景。</div></details>
+  <details><summary>为什么 200 m，不用 10 m？</summary><div class="a">读窗 10 m 31.8 s、200 m 18.5 s 只差约 1.7 倍，瓶颈是每景固定签名和头信息开销，不是像素数；区级年均值用 200 m 足够。</div></details>
+  <details><summary>怎么保证结果对？</summary><div class="a">三条物理/结构约束：东湖 NDVI 为负、p2 稳定在 −0.23 至 −0.40、13 区面积合计约 8,400–8,600 km² 对上武汉 8,569 km²；另有 39 组区×年独立重算零差异。</div></details>
+  <details><summary>为什么是 117 行？</summary><div class="a">13 个区 × 9 年；一行是一个区的一年，不是一景一行。</div></details>
+  <details><summary>最大的一次返工是什么？</summary><div class="a">区界掩膜把 13 区并成全市，得到 8,582 km² 的“正确错误答案”；改成逐区掩膜后才产生区级差异。</div></details>
+  <details><summary>如果重做，先改什么？</summary><div class="a">先补地形校正和更严格的云影质量控制，再做相对辐射归一化；不会先追求 10 m，因为当前统计目标不需要。</div></details>
+
+  <div class="no">
+    <b>禁区：</b>不说“Sentinel-2A”单星（是 2A+2B 双星）；不说“武汉总体在变绿”（中心城区在变绿，全市总量无单调趋势）；不说“2023 年改基准”（是 <b>2022-01-25</b>）；不说 <code>water_share</code> 是水面面积；不把 603 说成“处理了 603 景”；不说已做地形校正/大气再处理；不说涨幅能证明绿化政策有效。
+  </div>
+</section>
+
+<!-- ============ 项目二 ============ -->
+<section class="tab" id="p2">
+  <h2>项目二 · 英国零售订单数仓与客户分析</h2>
+
+  <div class="lead">
+    <b>一句话：</b>用 54 万行真实交易流水，在 MySQL 8.0 里把 ODS → DWD → DIM → ADS 四层跑通，重点是发现<b>不报错的错</b>——金额、订单分类、品类规则、留存口径，任何一步静默错了，报表看起来都正常。
+  </div>
+
+  <div class="card">
+    <span class="tag">数据</span>UCI Online Retail II，2010-12-01 至 2011-12-09，541,910 行 × 8 列。<br>
+    <span class="tag">工具</span>MySQL 8.0：<code>LOAD DATA LOCAL INFILE</code>、CTE、窗口函数、条件聚合。<br>
+    <span class="tag">产出</span>月度 GMV Top5 品类（65 行 = 13 个月 × 5 品类）、客户复购分层、cohort 留存矩阵、RFM。<br>
+    <span class="tag">核心能力</span>数据探查、类型设计、口径定义、对账、可重跑脚本。
+  </div>
+
+  <h3>三层链路</h3>
+  <div class="scroll"><table class="tight">
+    <tr><th>层</th><th>表</th><th>行数</th><th>说明</th></tr>
+    <tr><td>ODS</td><td><code>ods_retail</code></td><td class="n">541,910</td><td>原样落地，不清洗、不去重</td></tr>
+    <tr><td>DWD</td><td><code>dwd_retail</code></td><td class="n">536,642</td><td>去重 5,268 行 + 订单三分类 + 派生列</td></tr>
+    <tr><td>DIM</td><td><code>dim_product</code> / <code>dim_category_rule</code></td><td class="n">3,958 / 65 条</td><td>商品维表 + 品类关键词规则码表</td></tr>
+    <tr><td>ADS</td><td>月度 GMV Top5 / 留存 / RFM</td><td class="n">65 行等</td><td>报表层</td></tr>
+  </table></div>
+
+  <div class="card">
+    <b>两张表的主键为什么不同</b>
+    <ul>
+      <li><b>DWD 事实表不设主键</b>：一行是一张发票中的一条商品记录，没有天然唯一标识；硬加自增 <code>id</code> 约束不住任何业务事实。</li>
+      <li><b>DIM 维表必须设主键</b>：一个 <code>stock_code</code> 一行，天然唯一；主键当场拦下过一次漏写 join 条件造成的 <b>1,800 万行笛卡尔积</b>。</li>
+      <li>记住：<b>主键是数据事实，不是愿望。</b></li>
+    </ul>
+  </div>
+
+  <h3>四个必须会讲的技术故事</h3>
+
+  <div class="card">
+    <b>故事一：建表前先量数据，不然会静默丢钱</b>
+    <table class="tight">
+      <tr><th>体检发现</th><th>后果</th><th>决策</th></tr>
+      <tr><td>商品描述最长 36 字符</td><td><code>VARCHAR(16)</code> 会砍掉 95.81% 的描述</td><td>给足长度，不抠到刚好</td></tr>
+      <tr><td>4 行单价 0.001</td><td><code>DECIMAL(x,2)</code> 归零，4 行金额消失且不报错</td><td>金额用 <code>DECIMAL(14,4)</code></td></tr>
+      <tr><td><code>customer_id</code> 空 135,080 行（24.93%）</td><td>设 <code>NOT NULL</code> 直接灌不进去</td><td>允许 NULL</td></tr>
+      <tr><td>数量有负 10,624 行</td><td><code>UNSIGNED</code> 装不下</td><td>quantity 用有符号类型</td></tr>
+    </table>
+    金额一律 <code>DECIMAL</code>，不用 FLOAT/DOUBLE——浮点误差会在 <code>SUM()</code> 里累积，对账永远对不平。
+  </div>
+
+  <div class="card">
+    <b>故事二：订单三分类——一个真正的静默 bug</b>
+    <p>第一版规则：</p>
+    <pre style="background:#eef1f5;padding:8px 10px;border-radius:6px;overflow:auto;font-size:13px;">case when invoice like 'C%' then 'cancel'
+     when quantity &lt; 0 then 'adjust'
+     else 'sale' end</pre>
+    <p>三类<b>行数全对</b>，但做金额对账时 <code>sale</code> 净额多出 <b>11,062.06</b>。查到三行坏账冲销：</p>
+    <pre style="background:#eef1f5;padding:8px 10px;border-radius:6px;overflow:auto;font-size:13px;">A563185  B  Adjust bad debt  quantity=+1  price= 11062.06
+A563186  B  Adjust bad debt  quantity=+1  price=-11062.06
+A563187  B  Adjust bad debt  quantity=+1  price=-11062.06</pre>
+    <p>它们是 <b>A 前缀 + 负单价</b>，数量和前缀两个条件都没中，全被算成销售。原先“数量为负 → 调整”能判对盘亏纯属巧合，因为那 1,336 行恰好单价为 0。</p>
+    <p>修正后：<code>C%</code> → 取消，<code>A%</code> → 调整，<code>quantity &lt; 0 and price = 0</code> → 盘亏调整，其余 sale。对账：526,052 + 9,251 + 1,339 = 536,642，净额 9,726,024.95。</p>
+  </div>
+
+  <div class="card">
+    <b>故事三：数据里没有品类，规则必须可审计</b>
+    <ul>
+      <li><b>编码前缀不成立</b>：<code>DO</code>（实际是 <code>DOT</code> 邮费）会冲进 Top7；<code>22/23/21</code> 只是编号段。</li>
+      <li><b>商品名首词不成立</b>：首词几乎都是颜色和尺寸，品类词在末尾。</li>
+      <li>最终方案：<code>dim_category_rule</code> 码表，列 <code>keyword</code> / <code>pattern</code> / <code>category</code> / <code>priority</code>，65 条规则。</li>
+      <li>命中排序：<code>row_number() over (partition by stock_code order by priority desc, length(keyword) desc, keyword)</code> 取 <code>rn=1</code>；<code>priority</code> 越大越优先（第一版写成升序，优先级最低的词先赢）。</li>
+      <li>为什么不用写死 <code>case when</code>：加词是 insert 一行、调优先级是 update 一个整数、审计能查命中哪条规则；写死在 SQL 里，优先级只是分支的物理位置。</li>
+      <li>第二排序键用关键词长度而不是字母序：字母序会让 <code>damaged</code>、<code>ebay</code> 排在商品名前；长度优先让核心名词优先，4 个错例全改对。</li>
+      <li>覆盖率按<b>销售额</b>算不按商品数：商品覆盖 53.6%，销售额覆盖 69.4%；未分类仍占销售额 30.6%，单列，不排进 Top5。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <b>故事四：留存与 RFM——口径比公式重要</b>
+    <p><b>“买了多少次”三种写法：</b></p>
+    <table class="tight">
+      <tr><th>写法</th><th class="n">结果</th><th>错在哪</th></tr>
+      <tr><td><code>count(*)</code></td><td class="n">392,733</td><td>数的是商品行，18,536 单被放大 21 倍</td></tr>
+      <tr><td><code>count(distinct dt)</code></td><td class="n">305</td><td>数的是交易日，所有客户被压到 ≤305</td></tr>
+      <tr><td><code>count(distinct invoice)</code></td><td class="n">18,536</td><td><b>正确</b>，一张发票算一单</td></tr>
+    </table>
+    <p><b>客户口径：</b>实名行 392,733、匿名行 133,319（行占 25.34%，金额占 16.40%）。曾出现实名客户 4,372，其中 33 人只出现在撤单/坏账里，从没买成；有效买家 <b>4,339</b>，对应 18,536 笔销售订单。客户分析分母用 4,339。</p>
+    <p><b>复购分层：</b></p>
+    <table class="tight">
+      <tr><th>订单数</th><th class="n">人数</th><th class="n">人数占比</th><th class="n">GMV占比</th></tr>
+      <tr><td>1</td><td class="n">1,494</td><td class="n">34.43%</td><td class="n">6.91%</td></tr>
+      <tr><td>2</td><td class="n">835</td><td class="n">19.24%</td><td class="n">8.30%</td></tr>
+      <tr><td>3–4</td><td class="n">895</td><td class="n">20.63%</td><td class="n">13.53%</td></tr>
+      <tr><td>5–9</td><td class="n">724</td><td class="n">16.69%</td><td class="n">19.95%</td></tr>
+      <tr><td><b>10+</b></td><td class="n"><b>391</b></td><td class="n"><b>9.01%</b></td><td class="n"><b>51.31%</b></td></tr>
+    </table>
+    <p><b>一句话：</b>9% 的高频客户拿走一半 GMV，买一次的 34% 只贡献 6.91%。</p>
+    <p><b>留存矩阵：</b>13 个首购月 cohort × m0–m12 = 13×14；有观测 91 格，右下 <b>78 格是 NULL，不是 0</b>；10 个可比 cohort 的 m1 均值 <b>19.97%</b>；2010-12 的 36.61% 是圣诞季首购异常，不当标杆；2011-12 只有 8 天，m0 仍 100% 但没有分析价值；自然月 cohort 会把季节性混进曲线，改进方向是“首购后 30/60/90 天”相对窗口。</p>
+    <p><b>RFM 不用 NTILE：</b>NTILE 会把同值切进相邻两组（1,494 个 1 单客户被切成 868 + 626，差别只来自排序位置）；R 用 30/90/180/270 天阈值，F 复用五档，M 用 p20/p40/p60/p80；M 不能等距切（0 到 280,206 均分五段会变成 4,322/10/3/2/2）。RFM 的价值是抓出“金额榜第 10、已 325 天没来”的客户 12346：<code>r=1, f=1, m=5</code>。</p>
+  </div>
+
+  <h3>业务结论</h3>
+  <ul>
+    <li>一年三次换主力：1–4 月厨房餐具，5–11 月包袋，12 月纸品文具。</li>
+    <li>包袋 8 月占当月 GMV <b>25.0%</b>；灯饰 11 月 15.1%；纸品文具 12 月前 8 天占当月 40.3%，<b>全年 32.5%</b> 销售额堆在这 8 天。</li>
+    <li>反直觉结构：首饰 299 个商品销售额只占 0.4%；包袋 153 个商品却占 10.8%，排第一。</li>
+    <li>品类覆盖不能只看商品数：补 9 个词后商品覆盖只涨 1.5 个点，销售额覆盖涨 6.3 个点。</li>
+  </ul>
+
+  <h3>高频追问（点开看答案）</h3>
+  <details><summary>为什么 ODS 541,910，DWD 536,642？</summary><div class="a">八列完全相同的重复行 5,268 条，只去完全重复；541,910 − 5,268 = 536,642。顺带：取消单在去重后少 37 行，是重复行被去掉，不是漏数。</div></details>
+  <details><summary>为什么 DWD 不设主键？</summary><div class="a">事实表没有天然唯一键，一行是发票中的商品记录；主键应是数据事实，不是自增标签。</div></details>
+  <details><summary>为什么 DIM 要主键？</summary><div class="a">stock_code 一码一行，天然唯一；还当场拦下过 1,800 万行笛卡尔积。</div></details>
+  <details><summary>金额为什么不用 FLOAT？</summary><div class="a">二进制浮点误差会累积，SUM() 对不平；有 4 行单价 0.001，两位小数会直接归零。</div></details>
+  <details><summary>品类是原始数据带的吗？</summary><div class="a">不是。数据里没有品类，65 条规则是我自建的，必须明确写在报告里。</div></details>
+  <details><summary>品类准确率多少？</summary><div class="a">随机抽 25 个，22 个明确正确，1 个明确错（口琴被 BOX 归成收纳），2 个边界可争议，约 88%；未分类占销售额 30.6%。</div></details>
+  <details><summary>18,536 和 25,900 冲突吗？</summary><div class="a">不冲突。25,900 是 ODS 全部发票；18,536 是 sale 且实名口径的订单数。</div></details>
+  <details><summary>4,339 和 4,372 差在哪？</summary><div class="a">4,372 是曾出现的实名客户总数；33 人只有撤单/坏账，从没有效购买，有效买家是 4,339。</div></details>
+  <details><summary>为什么 2011-12 只有 8 天还保留？</summary><div class="a">剔除会丢掉全年最关键圣诞季；保留但标注天数，月度趋势同时给日均和占比。</div></details>
+  <details><summary>留存率为什么是毛留存？</summary><div class="a">只统计 sale 行，没扣后续撤单；扣了就是“净成交客户数”，口径变了，不能和其余数字混用。</div></details>
+  <details><summary>为什么 RFM 不用 NTILE？</summary><div class="a">同值会被硬切到相邻组，分数取决于排序位置；M 还严重长尾，等距切 99.6% 挤一档。</div></details>
+  <details><summary>如果数据涨到 10 亿行怎么办？</summary><div class="a">当前 54 万行用 MySQL 合理；再大再考虑列存/分布式，但不为了显得会技术上 Spark。</div></details>
+
+  <div class="no">
+    <b>禁区：</b>不说“品类是原始字段”（100% 规则构造）；不说“4,372 个客户”（有效买家 4,339）；不把 GMV 当营收（GMV 10,631,066.74；净营收 9,726,024.95）；不说“品类全对”；不把 2011-12 当完整月；不说“留存矩阵空值是 0”；不说“留存就是用户流失”（有季节性、是毛留存）；不说“订单数用 count(*)”。
+  </div>
+</section>
+
+<!-- ============ 项目一 ============ -->
+<section class="tab" id="p1">
+  <h2>项目一 · 雷达视觉一体化跟踪系统（课程实习）</h2>
+
+  <div class="lead">
+    <b>一句话：</b>8 人团队的整机项目，做「相机 + 激光雷达 → 双轴云台跟踪」。<b>我负责相机这一路</b>：驱动接入、ROI 配置、内参标定，产出内参 YAML。我只说这一段。
+  </div>
+
+  <div class="card">
+    <b>系统链路（讲清楚你在哪一环）</b>
+<pre style="background:#eef1f5;padding:8px 10px;border-radius:6px;overflow:auto;font-size:13px;">相机 → 像素中心 (u,v) ┐
+                    ├→ 决策层（三模式状态机）→ pan/tilt 角 → J60 双轴云台
+雷达 → 三维中心 (x,y,z) ┘</pre>
+    相机内参错了，决策层算出的角度全错，而且不会报错——只会在画面里慢慢偏，看起来像“跟踪不稳”。
+  </div>
+
+  <h3>三分线（决定会不会被问穿）</h3>
+  <table class="tight">
+    <tr><th>归属</th><th>内容</th></tr>
+    <tr><td><b>我的</b></td><td>迈德威视 MV-GE1201C-T-CL 驱动接入（厂商 SDK 取流）、ROI 4000×1500 配置、22 张棋盘格采集、张正友标定、4 参数畸变模型、内参 YAML 输出、采集线程与检测线程分离、区分「未检出」与「未取到图」</td></tr>
+    <tr><td><b>队友的</b></td><td>YOLOv8n 训练 / 326 张数据集 / mAP50 0.994 / ONNX 导出（姚政远）；Mid-360 UDP 解析（祝锦鑫）；滑窗 AABB 定位（王宇航）；J60 CAN 驱动与俯仰重力矩补偿（阙祺泰）；坐标变换与状态机（郑捷）；SolidWorks 整机建模（张家溪）；总体架构（马金龙）</td></tr>
+    <tr><td><b>团队的</b></td><td>整机联调、三种模式切换；说“我们组”，不说“我”</td></tr>
+  </table>
+  <p class="muted">铁律：不是自己动手的，一律说“我们组”。说“我们”不扣分，说“我”被问穿才扣分。</p>
+
+  <h3>我的模块：关键数字</h3>
+  <table class="tight">
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td>相机</td><td>MV-GE1201C-T-CL；Sony IMX226，1/1.7″；像元 1.85 μm；原始 4000×3000</td></tr>
+    <tr><td>工作分辨率</td><td><b>4000×1500</b>，ROI OffsetX=0、OffsetY=750（垂直居中）</td></tr>
+    <tr><td>镜头</td><td>8 mm 定焦，光圈 F/5.6 锁死</td></tr>
+    <tr><td>标定板</td><td>9×6 内角点，方格 28.0 mm；有效图 <b>22 张</b>（剔除阈值 1.5 px，本次零剔除）</td></tr>
+    <tr><td>fx / fy</td><td><b>4300.4661 / 4299.6107</b> px（差 0.86 px）</td></tr>
+    <tr><td>cx / cy</td><td><b>2027.0744 / 768.8732</b> px（图心 2000 / 750）</td></tr>
+    <tr><td>畸变</td><td>k1 <b>−0.07985</b>，k2 0.16424，p1 0.00231，p2 0.00224，<b>k3 固定为 0</b></td></tr>
+    <tr><td>RMS</td><td><b>0.9646 px</b>；平均 0.7878，最大 1.1318（第 6 张），最小 0.4276（第 16 张）</td></tr>
+    <tr><td>视场角</td><td><b>49.88° × 19.79°</b></td></tr>
+    <tr><td>角度误差</td><td><b>0.013°</b>，系统要求 0.1°，余量 8 倍</td></tr>
+  </table>
+
+  <h3>三个“能自证算过”的东西</h3>
+  <div class="card">
+    <b>① FOV 能当场手算，且与镜头规格吻合</b><br>
+    水平 FOV = 2·atan(2000 / 4300.4661) = <b>49.88°</b>；垂直 FOV = 2·atan(750 / 4299.6107) = <b>19.79°</b>。<br>
+    8 mm 镜头配 1/1.7″ 传感器，理论水平视角约 50°。算出来 49.88°，独立来源吻合——这是标定没跑偏的最硬证据。
+  </div>
+  <div class="card">
+    <b>② RMS 0.96 px 为什么够用：换算成角度</b><br>
+    atan(0.96 / 4300) = <b>0.0128° ≈ 0.013°</b>；系统要求 0.1°，精度余量约 <b>8 倍</b>。工业标定 0.5–1 px 是常规水平。
+  </div>
+  <div class="card">
+    <b>③ cy 跑到 1597 的 bug（必须会讲）</b>
+    <ul>
+      <li><b>现象：</b>第一次标定 cy=<b>1597</b>，而图像高度只有 1500，主点跑到画面外。</li>
+      <li><b>成因（现场确认）：</b>SDK 自定义 ROI 实际只返回原图上半幅 1500 行。标定主点仍按原图 3000 高的中心 y=1500 算，也就是上半幅下边缘；只有半幅参与约束，估计继续外跑到 1597。<b>1597 是失效标定的输出，不是真实主点。</b></li>
+      <li><b>处理：</b>ROI 改成垂直居中（OffsetY=750）重拍重标，cy 落到 <b>768.87</b>，距图心 750 差 18.87 px。</li>
+      <li><b>为什么 19 px 不奇怪：</b>镜头主点本来就不在传感器几何中心；19 px / 4300 ≈ <b>0.25°</b>，正常。cx 距图心 27 px 约 0.36°。</li>
+    </ul>
+  </div>
+
+  <h3>k3 为什么固定为 0</h3>
+  <p>22 张图估 5 个畸变参数会<b>过拟合</b>：放开 k3 时它冲到 <b>1.02</b>，和 k1 只有 −0.08 矛盾；实拍边缘畸变也确实小。固定 k3=0（4 参数模型）后重投影结果基本不变，所以选 4 参数。</p>
+
+  <h3>集成断点：内参没被主程序用上（2026-12-14 从 code.zip 核实）</h3>
+  <div class="card">
+    <ul>
+      <li>标定结果文件在：<code>interview/项目一-材料/picture.yaml</code>，与报告逐项对得上（rms、num_images=22、square_size_m=0.028、board_size=9x6、camera_matrix、distortion…k3=0）。</li>
+      <li>但 <code>code.zip</code> 的 20 个自有 <code>.py</code> 中搜 <code>yaml</code>/<code>camera_matrix</code>/<code>undistort</code> 零命中；<code>decision.py:40</code> 默认 <code>fx=1000, fy=1000, cx=640, cy=360</code>；<code>main.py:101</code> 显式传 <code>fx=1000, fy=1000, cx=2000, cy=750</code>——<b>cx/cy 改对了（4000×1500 的图心），fx/fy 没改</b>。</li>
+      <li>后果：同一像素偏差，用真内参 fx=4300 vs 代码 fx=1000，角度放大 <b>约 4.30×</b>（10 px：0.133°→0.573°；100 px：1.332°→5.711°）。</li>
+      <li>整套死区与增益是按 fx=1000 调的；改内参不是改一个数，要重调死区/增益并重新上机验。标定完成时集成已收尾，判断改动风险大于收益，没动，写进了报告。</li>
+    </ul>
+  </div>
+  <div class="warn">
+    只能表述为：“<b>我后来核对集成代码才发现</b>决策层还是 fx=1000 占位值，没接上 4300。”不能说“我参与了联调”，也不能说“标定结果已用于整机”。
+  </div>
+
+  <h3>帧率实测（自己测的，答“为什么 1500 不选 1800”最硬）</h3>
+  <p class="muted">来源：<code>camera_config.py</code> 文件头 2026-09-15 实测记录。</p>
+  <table class="tight">
+    <tr><th>配置</th><th class="n">帧率</th></tr>
+    <tr><td>满宽 4000 × 3000</td><td class="n">4.84 fps</td></tr>
+    <tr><td>4000 × 2400</td><td class="n">4.84</td></tr>
+    <tr><td>4000 × 2160</td><td class="n">6.61</td></tr>
+    <tr><td>4000 × 1800</td><td class="n">9.69</td></tr>
+    <tr><td>4000 × 1500</td><td class="n">9.69</td></tr>
+  </table>
+  <p>天花板 9.69 fps 与分辨率无关（连 640×480 也只有 9.69）；曝光 5–60 ms 不影响帧率；iLost=0 不丢包；1920×1080 预设是中央 ROI，横向视野只剩一半，云台左右跟踪不能用。<br>
+  <b>选 1500 的理由：</b>1500 与 1800 帧率同为 9.69，但 1500 单帧少 20% 数据、检测更快；垂直视场 19.79° 对玩偶跟踪够用。</p>
+
+  <h3>五条必被追问</h3>
+  <details><summary>为什么要重标？相机不是出厂有内参吗</summary><div class="a">出厂内参是 4000×3000 全画幅的；我裁成 4000×1500，主点位置跟着变了，必须在新分辨率下重标。</div></details>
+  <details><summary>为什么 ROI 是 4000×1500，不裁更窄一点</summary><div class="a">任务是水平大视场（49.88°）搜目标，垂直方向用不到 3000 行；裁掉一半，数据量和检测耗时都减半，水平视场一点没丢。</div></details>
+  <details><summary>为什么固定 k3=0</summary><div class="a">22 张图估 5 个畸变参数会过拟合：放开 k3 冲到 1.02，和 k1=−0.08 矛盾，实拍边缘畸变也小；4 参数够用。</div></details>
+  <details><summary>0.96 px 算好吗</summary><div class="a">好。换算成角度 0.013°，系统只要 0.1°，余量 8 倍；工业标定 0.5–1 px 是常规水平。</div></details>
+  <details><summary>你怎么知道标定是对的</summary><div class="a">三条独立交叉验证：fx≈fy 差 0.86 px；cx/cy 距图心 27/19 px；FOV 算 49.88° 与 8 mm 镜头规格吻合。</div></details>
+  <details><summary>为什么 1500 不选 1800</summary><div class="a">实测两者都是 9.69 fps；1500 单帧少 20% 数据、检测更快；垂直视场 19.79° 够用。</div></details>
+  <details><summary>这个集成断点你怎么发现的</summary><div class="a">写 README 整理交付物时，想确认内参有没有被用上，就去读了 main.py 和 decision.py，发现传的是 fx=1000。</div></details>
+  <details><summary>那你在集成里做了什么</summary><div class="a">没参与联调。我交付的是驱动接口和标定文件，集成是另一位同学负责的；整机情况是读代码和报告知道的，不是亲手调出来的。</div></details>
+  <details><summary>为什么没修</summary><div class="a">发现时已过集成收尾。改内参不是改一个数，死区和增益是按 fx=1000 调的，换真值要重调、重新上机验；判断风险大于收益，就没动，写进了报告。</div></details>
+  <details><summary>被问“你在团队里是不是打杂的”</summary><div class="a">我这一路是整条链路的第一环，也是唯一能用单一数字自证精度的环节。相机内参错了，决策层角度全错而且不报错，只会慢慢偏，看起来像跟踪不稳，所以我在标定上花的功夫比写驱动多。</div></details>
+
+  <div class="no">
+    <b>禁区：</b>不说“我训练了 YOLOv8n / 326 张 / mAP 0.994”；不说“标定已用于整机 / 决策层直接使用”；不说“我参与了联调”；不说“图心 cx/cy”（术语是<b>主点</b>）；不说“雷达影像识别系统”（完整说法是激光雷达 + 相机 → 识别 + 三维定位 + 云台追踪）。
+  </div>
+</section>
+
+<!-- ============ 开场 ============ -->
+<section class="tab" id="talk">
+  <h2>自我介绍与开场</h2>
+
+  <h3>自我介绍 · 90 秒（277 字，约 83 秒）</h3>
+  <div class="card">
+    <p>面试官您好，我叫李浩，武汉大学遥感科学与技术专业 2023 级，2027 届，求职方向是数据开发，也能做数据分析。我主要用 Python 做数据处理链路，用 MySQL 做数仓；遥感背景让我能做栅格数据，也做得了业务表。</p>
+    <p>项目上做过三个：603 景 Sentinel-2 影像的武汉 13 个区、九年 NDVI 统计，产出 117 行区年表；54 万行英国零售订单的 MySQL 数仓，做清洗、对账和客户留存；课程实习负责工业相机的驱动接入和标定。</p>
+    <p>我的习惯是结果能复算、账要对得上，也知道哪些结论数据不支持。每周可到岗【X】天，能连续实习【X】个月。谢谢。</p>
+  </div>
+
+  <h3>自我介绍 · 30 秒</h3>
+  <div class="card">
+    <p>您好，我是李浩，武汉大学遥感科学与技术 2023 级，2027 届。做过 603 景卫星影像的 Python 处理链路，产出 117 行区县统计表；也做过 54 万行零售订单的 MySQL 数仓清洗、对账与客户分析。熟悉 Python 和 SQL。</p>
+  </div>
+
+  <h3>项目 30 秒开场</h3>
+  <div class="card">
+    <p><b>NDVI：</b>我用 Sentinel-2 影像做武汉 13 个区、2016 到 2024 年的区级 NDVI 表。603 景整景下载要 600 GB，我用签名和 COG Range 只读武汉窗口，再做去云、基准修正、200 米重投影和逐年合成，最后按区界聚合，产出 117 行 11 列。</p>
+    <p><b>零售：</b>英国礼品电商 54 万行订单流水，我用 MySQL 建 ODS、DWD、DIM 三层，去掉 5,268 行重复、把订单分成销售、取消、调整三类并做金额对账，再用 65 条关键词码表补出品类，最后做了 RFM 分层和 cohort 留存。</p>
+    <p><b>雷达：</b>8 人组的整机项目，我负责相机这一路：驱动接入、ROI 配成 4000×1500、拍 22 张棋盘格做内参标定，重投影误差 0.9646 像素，折合 0.013 度，系统要求 0.1 度。</p>
+  </div>
+
+  <h3>被问住时的三句话</h3>
+  <ul>
+    <li><b>不是我做的：</b>“这块是组里另一位同学负责的，我没有参与联调，我只说我负责的相机这一段。”</li>
+    <li><b>数字没记住：</b>“具体数我要回去看表，能确定的是 0.9646 像素折合 0.013 度，余量约八倍。”</li>
+    <li><b>结论别越界：</b>“这个数据支持区级比较，不支持说全市总体在变绿。”</li>
+  </ul>
+
+  <div class="warn">
+    完整文件名：<code>面试-自我介绍与三项目讲稿.md</code>；90 秒项目稿原文见各项目页与复习卡。念完后自查：数字命中几个、“然后/接着/就是”不超过 3 次。
+  </div>
+</section>
+
+</main>
+
+<button id="rand" title="随机抽一道追问">随机抽一题</button>
+<footer>依据 data-job 仓库 2026-12 的资料整理 · 数字以《三项目-数字防守卡》为准</footer>
+
+<script>
+(function(){
+  var btns = document.querySelectorAll('#tabs button');
+  var tabs = document.querySelectorAll('section.tab');
+  function show(id){
+    btns.forEach(function(b){ b.classList.toggle('on', b.dataset.t === id); });
+    tabs.forEach(function(s){ s.classList.toggle('on', s.id === id); });
+    window.scrollTo({ top:0, behavior:'instant' in window ? 'auto' : 'auto' });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.t); }); });
+
+  document.getElementById('rand').addEventListener('click', function(){
+    var active = document.querySelector('section.tab.on');
+    var list = active ? active.querySelectorAll('details') : [];
+    if(!list.length){ list = document.querySelectorAll('details'); }
+    if(!list.length) return;
+    var d = list[Math.floor(Math.random() * list.length)];
+    d.open = true;
+    var card = d.closest('.card') || d;
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    d.scrollIntoView({ behavior:'smooth', block:'center' });
+  });
+})();
+</script>
+</body>
+</html>
